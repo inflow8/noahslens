@@ -15,8 +15,8 @@ export const site = {
   origin: 'Kauai',
 
   // Contact. Change these and the whole site follows.
-  email: 'hello@noahslens.com',
-  instagram: 'noahslens',
+  email: 'noah@noahslens.com',
+  instagram: 'noahs.lens',
 
   // Optional. Set to a URL to show one quiet line about INFLOW on the About page. Leave null to hide.
   inflowUrl: null as string | null,

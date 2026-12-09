@@ -6,7 +6,7 @@ Photography by Noah Ray. Astro, static, deployed on Vercel.
 
 1. Export JPGs at about 2400px on the long edge, sRGB, quality 85 or so. Larger is fine; the build makes every size it needs.
 2. Drop them into `src/photos/people/`, `src/photos/lifestyle/`, or `src/photos/travel/`.
-3. Name them to order and caption them: `01-kauai-north-shore-2024.jpg` shows as "Kauai north shore, 2024". The number orders, the trailing year becomes the year.
+3. Name them to order and caption them: `01-kauai-north-shore-2024.jpg` shows as "Kauai North Shore, 2024". The number orders, the trailing year becomes the year.
 4. Delete the `*-placeholder.jpg` files once real work is in.
 5. Push. Vercel builds and publishes.
 

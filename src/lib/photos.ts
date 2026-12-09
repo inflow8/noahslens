@@ -32,7 +32,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true },
 );
 
-/** '03-north-shore-2024.jpg' -> 'North shore, 2024' */
+/** '03-north-shore-2024.jpg' -> 'North Shore, 2024' */
 export function captionFromFilename(file: string): string {
   let base = file.replace(/\.[^.]+$/, '');
   base = base.replace(/^\d+[-_ ]*/, '');          // leading order number
@@ -40,7 +40,7 @@ export function captionFromFilename(file: string): string {
   if (year) base = base.slice(0, -year[0].length);
   base = base.replace(/[-_]+/g, ' ').trim();
   if (!base) return year ? year[1] : '';
-  base = base.charAt(0).toUpperCase() + base.slice(1);
+  base = base.split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   return year ? `${base}, ${year[1]}` : base;
 }
 
@@ -54,7 +54,7 @@ async function dominantTone(image: ImageMetadata): Promise<string> {
   try {
     const { dominant } = await sharp(fsPath).stats();
     // Pull the tone toward the lacquer so a bright image doesn't flash.
-    const mix = (c: number) => Math.round(c * 0.55 + 0x1a * 0.45);
+    const mix = (c: number) => Math.round(c * 0.3 + 0x1a * 0.7);
     const hex = '#' + [dominant.r, dominant.g, dominant.b].map((c) => mix(c).toString(16).padStart(2, '0')).join('');
     toneCache.set(fsPath, hex);
     return hex;

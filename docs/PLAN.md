@@ -90,7 +90,7 @@ One moment: the hero develops in on load (opacity and a 1.03 to 1 scale over 1.6
 Drop JPGs into `src/photos/people/`, `src/photos/lifestyle/`, `src/photos/travel/`.
 
 - Files sort by name. Prefix with numbers to order: `01-kauai.jpg`, `02-boulder.jpg`.
-- Caption comes from the filename: `03-north-shore-2024.jpg` becomes "North shore, 2024". A trailing 4-digit year becomes the year.
+- Caption comes from the filename: `03-north-shore-2024.jpg` becomes "North Shore, 2024". A trailing 4-digit year becomes the year.
 - Override any caption, alt text, or mark an image as the hero or a door image in `src/photos/photos.json`.
 - Edit name, location, email, Instagram, and the About text in `src/site.config.ts`.
 
