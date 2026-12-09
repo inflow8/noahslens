@@ -1,0 +1,43 @@
+---
+import { site } from '../site.config';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const items = [...site.genres.map((g) => ({ href: `/${g.slug}`, label: g.title })), { href: '/about', label: 'About' }];
+---
+<header class="nav">
+  <a class="skip" href="#main">Skip to the work</a>
+  <div class="wrap nav-row">
+    <a href="/" class="name serif" aria-label={`${site.name}, home`}>{site.name}</a>
+    <nav aria-label="Sections">
+      <ul>
+        {items.map((i) => (
+          <li><a href={i.href} aria-current={path === i.href ? 'page' : undefined}>{i.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav { padding-block: clamp(1.25rem, 3vw, 2.25rem); }
+  .nav-row { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; }
+  .name { font-size: var(--t-17); letter-spacing: 0.02em; color: var(--paper); }
+  ul { display: flex; gap: clamp(1rem, 2.5vw, 2.25rem); }
+  nav a {
+    font-size: var(--t-14);
+    color: var(--paper-2);
+    padding-block: 0.25rem;
+    border-bottom: 1px solid transparent;
+    transition: color 0.4s var(--ease), border-color 0.4s var(--ease);
+  }
+  nav a:hover { color: var(--paper); }
+  nav a[aria-current='page'] { color: var(--paper); border-bottom-color: var(--paper-3); }
+  .skip {
+    position: absolute; left: var(--gutter); top: -3rem;
+    background: var(--paper); color: var(--ink); padding: 0.5rem 0.75rem; font-size: var(--t-14);
+  }
+  .skip:focus { top: 0.5rem; z-index: 10; }
+  @media (max-width: 520px) {
+    .nav-row { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    ul { gap: 1.25rem; }
+  }
+</style>

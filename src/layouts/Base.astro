@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../site.config';
+import minchoUrl from '../assets/fonts/shippori-mincho-latin-400-normal.woff2?url';
+import gothicUrl from '../assets/fonts/zen-kaku-gothic-new-latin-300-normal.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Absolute URL of an image for link previews. */
+  image?: string;
+  /** Hide the footer (used on the home page, which has its own ending). */
+  bare?: boolean;
+}
+
+const { title, description = site.description, image, bare = false } = Astro.props;
+const fullTitle = title ? `${title}, ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, site.url).href.replace(/\/$/, '') || site.url;
+const ogImage = image ?? new URL('/og.jpg', site.url).href;
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  jobTitle: 'Photographer',
+  email: `mailto:${site.email}`,
+  sameAs: [`https://www.instagram.com/${site.instagram}`],
+  address: { '@type': 'PostalAddress', addressLocality: site.location.split(',')[0]?.trim(), addressRegion: site.location.split(',')[1]?.trim(), addressCountry: 'US' },
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#171311" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.shortName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={minchoUrl} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={gothicUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+  </head>
+  <body>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+  </body>
+</html>

@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Scroll from '../components/Scroll.astro';
+import { getImage } from 'astro:assets';
+import { site, type GenreSlug } from '../site.config';
+import { getGenre } from '../lib/photos';
+
+export function getStaticPaths() {
+  return site.genres.map((g) => ({ params: { genre: g.slug }, props: { title: g.title } }));
+}
+
+const { genre } = Astro.params as { genre: GenreSlug };
+const { title } = Astro.props as { title: string };
+const photos = await getGenre(genre);
+const first = photos[0];
+const og = first ? new URL((await getImage({ src: first.image, width: 1200, format: 'jpg', quality: 80 })).src, site.url).href : undefined;
+---
+<Base title={title} description={`${title} photography by ${site.name}.`} image={og}>
+  <div class="wrap">
+    <h1 class="serif">{title}</h1>
+    <Scroll photos={photos} />
+  </div>
+</Base>
+
+<style>
+  h1 {
+    font-size: var(--t-40);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    color: var(--paper);
+    padding-block: clamp(1rem, 4vh, 3rem) 0;
+  }
+</style>

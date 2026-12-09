@@ -1,0 +1,78 @@
+---
+/**
+ * One photograph in the scroll. Responsive AVIF/WebP, dominant-tone placeholder,
+ * sized so tall images never exceed the viewport and wide ones never exceed 1200px.
+ */
+import { Picture, getImage } from 'astro:assets';
+import type { Photo } from '../lib/photos';
+
+interface Props {
+  photo: Photo;
+  index: number;
+  /** eager for the first image on a page. */
+  priority?: boolean;
+}
+const { photo, index, priority = false } = Astro.props;
+
+const widths = [480, 768, 1080, 1440, 2000].filter((w) => w <= photo.image.width);
+if (!widths.includes(photo.image.width) && photo.image.width < 2000) widths.push(photo.image.width);
+
+const full = await getImage({ src: photo.image, width: Math.min(2400, photo.image.width), format: 'webp', quality: 86 });
+
+const sizes =
+  photo.orientation === 'portrait'
+    ? '(max-width: 720px) calc(100vw - 2.5rem), min(720px, 86vh * ' + photo.ratio.toFixed(3) + ')'
+    : '(max-width: 1240px) calc(100vw - 2.5rem), 1200px';
+---
+<figure
+  class:list={['photo', photo.orientation, index % 2 ? 'right' : 'left']}
+  style={`--ar:${photo.ratio.toFixed(4)}; --tone:${photo.tone}`}
+  data-full={full.src}
+  data-caption={photo.caption}
+  data-alt={photo.alt}
+>
+  <button class="frame" type="button" aria-label={`View ${photo.caption || 'photograph'} full screen`}>
+    <Picture
+      src={photo.image}
+      widths={widths}
+      sizes={sizes}
+      formats={['avif']}
+      fallbackFormat="webp"
+      quality={82}
+      alt={photo.alt}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding="async"
+    />
+  </button>
+  {photo.caption && <figcaption class="serif">{photo.caption}</figcaption>}
+</figure>
+
+<style>
+  .photo {
+    --wide: min(100%, 1200px);
+    --tall: min(100%, 720px, calc(86svh * var(--ar)));
+    width: var(--wide);
+  }
+  .photo.portrait, .photo.square { width: var(--tall); }
+  .photo.right { margin-left: auto; }
+  .photo.right figcaption { text-align: right; }
+
+  .frame {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--ar);
+    background: var(--tone);
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+  .frame :global(picture), .frame :global(img) { width: 100%; height: 100%; }
+  .frame :global(img) { object-fit: cover; }
+
+  figcaption {
+    margin-top: 0.9rem;
+    font-size: var(--t-14);
+    color: var(--paper-2);
+    letter-spacing: 0.01em;
+  }
+</style>

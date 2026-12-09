@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import Seal from '../components/Seal.astro';
+import { Picture, getImage } from 'astro:assets';
+import { site } from '../site.config';
+import { getHero, getDoor } from '../lib/photos';
+
+const hero = await getHero();
+const doors = await Promise.all(site.genres.map(async (g) => ({ ...g, photo: await getDoor(g.slug) })));
+const og = hero ? (await getImage({ src: hero.image, width: 1200, format: 'jpg', quality: 80 })).src : undefined;
+const ogAbs = og ? new URL(og, site.url).href : undefined;
+---
+<Base image={ogAbs} bare>
+  <section class="hero wrap" aria-label="Featured photograph">
+    {hero && (
+      <figure class="hero-fig" style={`--ar:${hero.ratio.toFixed(4)}; --tone:${hero.tone}`}>
+        <div class="develop">
+          <Picture
+            src={hero.image}
+            widths={[768, 1080, 1440, 1920, 2400].filter((w) => w <= hero.image.width)}
+            sizes="(max-width: 1240px) calc(100vw - 2.5rem), 1200px"
+            formats={['avif']}
+      fallbackFormat="webp"
+            quality={82}
+            alt={hero.alt}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <div class="hero-foot">
+          {hero.caption && <figcaption class="serif">{hero.caption}</figcaption>}
+          <Seal delay />
+        </div>
+      </figure>
+    )}
+  </section>
+
+  <section class="doors wrap" aria-label="The work">
+    {doors.map((d) => (
+      <a class="door" href={`/${d.slug}`}>
+        {d.photo ? (
+          <div class="door-frame" style={`--tone:${d.photo.tone}`}>
+            <Picture
+              src={d.photo.image}
+              widths={[480, 768, 1080].filter((w) => w <= d.photo!.image.width)}
+              sizes="(max-width: 720px) calc(100vw - 2.5rem), (max-width: 1240px) 30vw, 420px"
+              formats={['avif']}
+      fallbackFormat="webp"
+              quality={80}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        ) : <div class="door-frame" />}
+        <span class="door-title serif">{d.title}</span>
+      </a>
+    ))}
+  </section>
+
+  <section class="close wrap">
+    <p class="serif statement">
+      Photographer.<br />{site.location}, by way of {site.origin}.
+    </p>
+    <p class="serif commission">{site.commissions}</p>
+    <p class="contact">
+      <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
+      <a class="link" href="/about">About</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(0.5rem, 2vh, 1.5rem) 0; }
+  .hero-fig { width: min(100%, 1200px); margin-inline: auto; }
+  .develop {
+    aspect-ratio: var(--ar);
+    max-height: 86svh;
+    width: 100%;
+    background: var(--tone);
+    overflow: hidden;
+    animation: develop var(--slow) var(--ease) both;
+  }
+  .develop :global(picture), .develop :global(img) { width: 100%; height: 100%; }
+  .develop :global(img) { object-fit: cover; }
+  @keyframes develop {
+    from { opacity: 0; transform: scale(1.03); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1rem; min-height: 40px;
+  }
+  figcaption { font-size: var(--t-14); color: var(--paper-2); }
+
+  .doors {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    padding-block: clamp(6rem, 16vh, 12rem) 0;
+    width: min(100% - 2 * var(--gutter), 1200px);
+  }
+  .door { display: block; }
+  .door-frame {
+    aspect-ratio: 4 / 5;
+    background: var(--tone, var(--ink-2));
+    overflow: hidden;
+  }
+  .door-frame :global(picture) { width: 100%; height: 100%; }
+  .door-frame :global(img) {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 1.2s var(--ease), opacity 0.6s var(--ease);
+  }
+  .door:hover .door-frame :global(img) { transform: scale(1.02); }
+  .door-title {
+    display: block; margin-top: 1rem;
+    font-size: var(--t-22); color: var(--paper);
+  }
+  @media (max-width: 720px) {
+    .doors { grid-template-columns: 1fr; gap: 3rem; }
+    .door-frame { aspect-ratio: 5 / 4; }
+  }
+
+  .close {
+    padding-block: clamp(7rem, 18vh, 14rem) clamp(3rem, 6vw, 5rem);
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+  .statement { font-size: var(--t-28); line-height: 1.35; color: var(--paper); }
+  .commission { margin-top: 2.5rem; font-size: var(--t-17); color: var(--paper-2); }
+  .contact { margin-top: 1.25rem; display: flex; gap: 1.75rem; flex-wrap: wrap; font-size: var(--t-14); color: var(--paper-2); }
+</style>

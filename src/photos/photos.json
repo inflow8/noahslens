@@ -1,0 +1,15 @@
+{
+  "_readme": "Optional overrides keyed by 'genre/filename'. Fields: caption, alt, hero (true marks the home page hero), door (true marks the image used for that genre on the home page), hide (true removes it). Delete this comment line if you like; it is ignored.",
+  "people/02-placeholder.jpg": {
+    "door": true
+  },
+  "lifestyle/01-placeholder.jpg": {
+    "door": true
+  },
+  "travel/01-placeholder.jpg": {
+    "door": true
+  },
+  "people/03-placeholder.jpg": {
+    "hero": true
+  }
+}

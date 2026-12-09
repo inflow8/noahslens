@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Seal from '../components/Seal.astro';
+import { site } from '../site.config';
+---
+<Base title="About" description={`${site.name}. ${site.about[0]}`}>
+  <article class="about wrap">
+    <h1 class="serif">{site.name}</h1>
+    <div class="body">
+      {site.about.map((line) => <p class="serif">{line}</p>)}
+    </div>
+    <div class="aside">
+      <p class="serif commission">{site.commissions}</p>
+      <p class="contact">
+        <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
+      </p>
+      {site.inflowUrl && (
+        <p class="also">I also work with founders at <a class="link" href={site.inflowUrl} rel="noopener">INFLOW</a>.</p>
+      )}
+    </div>
+    <Seal size={32} class="mark" />
+  </article>
+</Base>
+
+<style>
+  .about {
+    max-width: var(--measure);
+    margin-inline: auto;
+    padding-block: clamp(2rem, 8vh, 6rem) clamp(2rem, 6vh, 4rem);
+    display: flex; flex-direction: column;
+  }
+  h1 { font-size: var(--t-40); font-weight: 400; color: var(--paper); margin-bottom: 2.5rem; }
+  .body p { font-size: var(--t-22); line-height: 1.55; color: var(--paper); }
+  .body p + p { margin-top: 1.4em; }
+  .aside { margin-top: 4rem; }
+  .commission { font-size: var(--t-17); color: var(--paper-2); }
+  .contact { margin-top: 1rem; display: flex; gap: 1.75rem; flex-wrap: wrap; font-size: var(--t-14); color: var(--paper-2); }
+  .also { margin-top: 2.5rem; font-size: var(--t-14); color: var(--paper-2); }
+  :global(.mark) { margin-top: 4rem; }
+</style>
