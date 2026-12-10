@@ -8,43 +8,42 @@ export const site = {
   url: 'https://noahslens.com',
   title: 'Noah Ray, photographer',
   description:
-    'People, lifestyle and travel photography by Noah Ray. Boulder, Colorado, by way of Kauai. Available for commissions worldwide.',
+    'People, lifestyle and travel photography by Noah Ray. Based on Kauai, Hawaii, available for commissions worldwide.',
 
-  location: 'Boulder, Colorado',
-  origin: 'Kauai',
+  location: 'Kauai, Hawaii',
 
-  // Contact. Leave phone empty to hide it.
+  // Contact.
   email: 'noah@noahslens.com',
-  phone: '',
   instagram: 'noahs.lens',
 
-  // Scheduling embed on the Contact page. Paste a Cal.com or Calendly link, e.g.
-  // 'https://cal.com/noahray/discovery' or 'https://calendly.com/noahray/discovery-call'.
+  // The discovery-call calendar on the Contact page. A Cal.com or Calendly link.
   // Leave empty and the page offers email instead.
-  bookingUrl: '',
+  bookingUrl: 'https://cal.com/noah-ray-aalhh2/30min',
 
   // Optional. Set to a URL to show one quiet line about INFLOW on the About page.
   inflowUrl: null as string | null,
 
-  // The three houses, in nav order.
+  // The three houses, in nav order. Each gets one line under its title.
   genres: [
-    { slug: 'people', title: 'People' },
-    { slug: 'lifestyle', title: 'Lifestyle' },
-    { slug: 'travel', title: 'Travel' },
+    { slug: 'people', title: 'People', line: 'Faces, held still for a moment.' },
+    { slug: 'lifestyle', title: 'Lifestyle', line: 'Days as they were actually lived.' },
+    { slug: 'travel', title: 'Travel', line: 'Places, and the light that was there.' },
   ] as const,
 
   // Words. Few of them.
-  heroLine: 'Photographer. Boulder, Colorado, by way of Kauai.',
+  heroLine: 'Photographer on Kauai. Working worldwide.',
   statement: 'I photograph people the way light finds them.',
   statementSecond: 'Unhurried, close, true.',
   about: [
-    'Fifteen years behind the camera. Portraits, campaigns, broadcast, and the places in between.',
-    'Based in Boulder, Colorado. Raised on Kauai. At home anywhere there is good light.',
+    'Behind a camera since fifteen. Portraits first, then campaigns, film, and live broadcast.',
+    'Born in Wailua. Home is Kauai. I travel often, anywhere the light is worth the trip.',
     'I work slowly on purpose. The best frames arrive when nobody is performing.',
   ],
-  commissions: 'Available for commissions worldwide.',
+  commissions: 'Available for commissions on Kauai and worldwide.',
+  invite: 'Working on something?',
   callTitle: 'Book a discovery call',
-  callLine: 'Twenty minutes to talk through what you have in mind.',
+  callLine: 'Thirty minutes, free, to talk through what you have in mind.',
+  contactLede: 'Commissions, collaborations, prints. Start with a call or a note.',
 };
 
 export type GenreSlug = (typeof site.genres)[number]['slug'];

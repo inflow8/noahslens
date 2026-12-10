@@ -64,6 +64,7 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
         </div>
         <div class="door-words">
           <h2 class="serif door-title">{d.title}</h2>
+          <p class="serif door-line">{d.line}</p>
           <p class="ui door-count">{d.count} photographs</p>
         </div>
       </a>
@@ -71,8 +72,8 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   </section>
 
   <section class="invite wrap">
-    <p class="serif invite-line">Working on something?</p>
-    <a class="serif invite-cta quiet" href="/contact">{site.callTitle}</a>
+    <p class="serif invite-line">{site.invite}</p>
+    <a class="serif invite-cta quiet" href="/contact" data-astro-reload>{site.callTitle}</a>
     <p class="ui invite-contact">
       <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
       <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
@@ -208,7 +209,8 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     transition: transform 0.9s var(--ease-out);
   }
   .door:hover .door-title::after, .door:focus-visible .door-title::after { transform: scaleX(1); }
-  .door-count { color: var(--paper-2); margin-top: 1.1rem; }
+  .door-line { font-size: var(--t-20); color: var(--paper-2); margin-top: 1.25rem; max-width: 20ch; line-height: 1.4; }
+  .door-count { color: var(--paper-3); margin-top: 0.9rem; }
   @media (max-width: 900px) {
     .door { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
     .door-media { width: 100%; aspect-ratio: 5 / 4; }

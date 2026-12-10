@@ -24,7 +24,7 @@ Optional overrides in `src/photos/photos.json`, keyed by `genre/filename`:
 - `alt` is the description for screen readers. Add one for every image you can.
 - `hide` removes a file from the site without deleting it.
 
-Name, location, email, phone, Instagram, the booking link for the Contact page, and all the words live in `src/site.config.ts`. Paste a Cal.com or Calendly link into `bookingUrl` and the calendar appears on the Contact page.
+Name, location, email, Instagram, the booking link for the Contact page, and all the words live in `src/site.config.ts`. Paste a Cal.com or Calendly link into `bookingUrl` and the calendar appears on the Contact page.
 
 ## Develop
 

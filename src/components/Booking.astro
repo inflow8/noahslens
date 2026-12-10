@@ -1,17 +1,21 @@
 ---
 /**
- * The discovery-call calendar. Reads site.bookingUrl: a Cal.com link embeds Cal, a Calendly link
- * embeds Calendly, anything else becomes a plain link, and nothing falls back to email.
+ * The discovery-call calendar. Reads site.bookingUrl: a Cal.com link embeds Cal in the site's
+ * own colors, a Calendly link embeds Calendly, anything else is a plain link, nothing falls back to email.
  */
 import { site } from '../site.config';
 const url = site.bookingUrl.trim();
 let kind: 'cal' | 'calendly' | 'link' | 'none' = 'none';
 let calLink = '';
+let calNs = 'call';
 try {
   if (url) {
     const u = new URL(url);
-    if (/(^|\.)cal\.com$/.test(u.hostname)) { kind = 'cal'; calLink = u.pathname.replace(/^\/+|\/+$/g, ''); }
-    else if (/(^|\.)calendly\.com$/.test(u.hostname)) kind = 'calendly';
+    if (/(^|\.)cal\.com$/.test(u.hostname)) {
+      kind = 'cal';
+      calLink = u.pathname.replace(/^\/+|\/+$/g, '');
+      calNs = (calLink.split('/').pop() || 'call').replace(/[^a-z0-9_-]/gi, '') || 'call';
+    } else if (/(^|\.)calendly\.com$/.test(u.hostname)) kind = 'calendly';
     else kind = 'link';
   }
 } catch { kind = 'none'; }
@@ -21,14 +25,46 @@ const calendlyUrl = kind === 'calendly'
 const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Discovery call')}`;
 ---
 {kind === 'cal' && (
-  <div class="embed" data-lenis-prevent>
+  <div class="embed cal" data-lenis-prevent>
     <div id="cal-inline" style="width:100%;height:100%;overflow:auto"></div>
-    <script is:inline data-astro-rerun define:vars={{ calLink }}>
+    <script is:inline data-astro-rerun define:vars={{ calLink, calNs }}>
       (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
-      Cal("init", { origin: "https://cal.com" });
-      Cal("inline", { elementOrSelector: "#cal-inline", calLink, layout: "month_view" });
-      Cal("ui", { theme: "dark", hideEventTypeDetails: false, layout: "month_view", styles: { branding: { brandColor: "#e9e1d5" } } });
+      Cal("init", calNs, { origin: "https://app.cal.com" });
+      Cal.config = Cal.config || {};
+      Cal.config.forwardQueryParams = true;
+      Cal.ns[calNs]("inline", {
+        elementOrSelector: "#cal-inline",
+        calLink: calLink,
+        config: { layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "dark" },
+      });
+      Cal.ns[calNs]("ui", {
+        theme: "dark",
+        hideEventTypeDetails: false,
+        layout: "month_view",
+        cssVarsPerTheme: {
+          dark: {
+            "cal-bg": "#171311",
+            "cal-bg-emphasis": "#2a2420",
+            "cal-bg-subtle": "#1f1a17",
+            "cal-bg-muted": "#1f1a17",
+            "cal-bg-inverted": "#e9e1d5",
+            "cal-border": "#3d352e",
+            "cal-border-emphasis": "#6f655b",
+            "cal-border-subtle": "#2a2420",
+            "cal-border-booker": "#3d352e",
+            "cal-text": "#e9e1d5",
+            "cal-text-emphasis": "#e9e1d5",
+            "cal-text-subtle": "#a3978a",
+            "cal-text-muted": "#6f655b",
+            "cal-text-inverted": "#171311",
+            "cal-brand": "#e9e1d5",
+            "cal-brand-emphasis": "#ffffff",
+            "cal-brand-text": "#171311",
+          },
+        },
+      });
     </script>
+    <p class="ui aside"><a class="link" href={url} rel="noopener" target="_blank">Open the calendar in a new tab</a></p>
   </div>
 )}
 {kind === 'calendly' && (
@@ -38,18 +74,15 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Discovery cal
   </div>
 )}
 {kind === 'link' && (
-  <p class="serif plain"><a class="link" href={url} rel="noopener" target="_blank">Choose a time</a></p>
+  <p class="serif plain"><a class="quiet" href={url} rel="noopener" target="_blank">Choose a time</a></p>
 )}
 {kind === 'none' && (
-  <p class="serif plain"><a class="link" href={mailto}>Email to arrange a time</a></p>
+  <p class="serif plain"><a class="quiet" href={mailto}>Email to arrange a time</a></p>
 )}
 
 <style>
-  .embed {
-    width: 100%;
-    height: min(720px, 78vh);
-    background: var(--ink-2);
-    overflow: hidden;
-  }
-  .plain { font-size: var(--t-20); color: var(--paper); }
+  .embed { width: 100%; height: min(760px, 82vh); background: var(--ink-2); overflow: hidden; }
+  .embed.cal { height: auto; min-height: 640px; overflow: visible; background: transparent; }
+  .plain { font-size: var(--t-24); color: var(--paper); }
+  .aside { margin-top: 1.25rem; color: var(--paper-2); }
 </style>

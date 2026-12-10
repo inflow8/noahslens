@@ -1,4 +1,5 @@
 ---
+/** The mark, and one button. The menu is a full screen of five words. */
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import { site } from '../site.config';
@@ -17,49 +18,151 @@ const items = [
     <a href="/" class="mark" aria-label={`${site.name}, home`}>
       <Image src={logo} alt="" width={120} densities={[1, 2]} loading="eager" />
     </a>
-    <nav aria-label="Sections">
-      <ul>
-        {items.map((i) => (
-          <li><a class="ui" href={i.href} aria-current={path === i.href ? 'page' : undefined}>{i.label}</a></li>
-        ))}
-      </ul>
-    </nav>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-menu-button>
+      <span></span><span></span>
+    </button>
   </div>
 </header>
 
+<div class="menu" id="menu" data-menu aria-hidden="true">
+  <nav class="wrap menu-body" aria-label="Sections">
+    <ul>
+      {items.map((i, n) => (
+        <li style={`--i:${n}`}>
+          <a
+            class="serif menu-link"
+            href={i.href}
+            aria-current={path === i.href ? 'page' : undefined}
+            data-astro-reload={i.href === '/contact' ? true : undefined}
+          >{i.label}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="ui menu-foot" style={`--i:${items.length}`}>
+      <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
+      <span class="where">{site.location}</span>
+    </p>
+  </nav>
+</div>
+
 <style>
-  .nav { padding-block: clamp(1.25rem, 2.5vw, 2rem); position: relative; z-index: 5; }
+  .nav { padding-block: clamp(1.25rem, 2.5vw, 2rem); position: relative; z-index: 60; }
   .nav.overlay { position: absolute; inset: 0 0 auto 0; }
   .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
   .mark { display: block; opacity: 0.92; transition: opacity 0.5s var(--ease); }
   .mark:hover { opacity: 1; }
   .mark :global(img) { height: 26px; width: auto; }
-  ul { display: flex; gap: clamp(1.1rem, 2.4vw, 2.5rem); }
-  nav a {
+
+  /* Two hairlines. Open, they cross. */
+  .burger {
+    position: relative;
+    width: 44px; height: 44px;
+    margin-right: -11px;
+    color: var(--paper);
+  }
+  .burger span {
+    position: absolute; left: 11px; right: 11px; top: 50%;
+    height: 1px; background: currentColor;
+    transition: transform 0.6s var(--ease-out), opacity 0.4s var(--ease);
+  }
+  .burger span:first-child { transform: translateY(-4px); }
+  .burger span:last-child { transform: translateY(4px); }
+  .burger[aria-expanded='true'] span:first-child { transform: rotate(45deg); }
+  .burger[aria-expanded='true'] span:last-child { transform: rotate(-45deg); }
+  .burger:hover span:first-child { transform: translateY(-5px); }
+  .burger:hover span:last-child { transform: translateY(5px); }
+  .burger[aria-expanded='true']:hover span:first-child { transform: rotate(45deg); }
+  .burger[aria-expanded='true']:hover span:last-child { transform: rotate(-45deg); }
+
+  .menu {
+    position: fixed; inset: 0; z-index: 50;
+    background: var(--ink);
+    display: grid; align-items: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.55s var(--ease), visibility 0s linear 0.55s;
+  }
+  .menu.open { opacity: 1; visibility: visible; transition: opacity 0.55s var(--ease); }
+  .menu-body { padding-block: 6rem 4rem; }
+  .menu ul { display: flex; flex-direction: column; gap: clamp(0.2rem, 1vh, 0.6rem); align-items: flex-start; }
+  .menu li, .menu-foot {
+    opacity: 0; transform: translateY(0.9rem);
+    transition: opacity 0.7s var(--ease), transform 0.9s var(--ease-out);
+    transition-delay: 0s;
+  }
+  .menu.open li, .menu.open .menu-foot {
+    opacity: 1; transform: none;
+    transition-delay: calc(0.12s + var(--i) * 0.055s);
+  }
+  .menu-link {
     display: inline-block;
+    font-size: var(--t-64);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     color: var(--paper-2);
-    padding-block: 0.3rem;
     position: relative;
     transition: color 0.5s var(--ease);
   }
-  nav a::after {
+  .menu-link::after {
     content: '';
-    position: absolute; left: 0; right: 0; bottom: 0;
+    position: absolute; left: 0; right: 0; bottom: 0.08em;
     height: 1px; background: var(--paper);
     transform: scaleX(0); transform-origin: left;
-    transition: transform 0.6s var(--ease-out);
+    transition: transform 0.7s var(--ease-out);
   }
-  nav a:hover { color: var(--paper); }
-  nav a:hover::after { transform: scaleX(1); }
-  nav a[aria-current='page'] { color: var(--paper); }
-  nav a[aria-current='page']::after { transform: scaleX(1); background: var(--paper-3); }
+  .menu-link:hover, .menu-link:focus-visible, .menu-link[aria-current='page'] { color: var(--paper); }
+  .menu-link:hover::after, .menu-link:focus-visible::after { transform: scaleX(1); }
+  .menu-link[aria-current='page']::after { transform: scaleX(1); background: var(--paper-3); }
+  .menu-foot { margin-top: clamp(2.5rem, 6vh, 4rem); display: flex; gap: 1.75rem; flex-wrap: wrap; color: var(--paper-2); }
+  .menu-foot .where { color: var(--paper-3); }
+
   .skip {
     position: absolute; left: var(--gutter); top: -3rem;
     background: var(--paper); color: var(--ink); padding: 0.5rem 0.75rem; font-size: var(--t-13);
   }
-  .skip:focus { top: 0.5rem; z-index: 10; }
-  @media (max-width: 560px) {
-    .nav-row { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
-    ul { gap: 1.1rem; flex-wrap: wrap; }
-  }
+  .skip:focus { top: 0.5rem; z-index: 70; }
 </style>
+
+<script>
+  function setup() {
+    const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+    const menu = document.querySelector<HTMLElement>('[data-menu]');
+    if (!button || !menu || button.dataset.ready) return;
+    button.dataset.ready = '1';
+    const firstLink = menu.querySelector<HTMLAnchorElement>('a');
+
+    const set = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('open', open);
+      menu.setAttribute('aria-hidden', String(!open));
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      if (open) { window.__lenis?.stop(); firstLink?.focus({ preventScroll: true }); }
+      else { window.__lenis?.start(); button.focus({ preventScroll: true }); }
+    };
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+
+    button.addEventListener('click', () => set(!isOpen()));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) set(false); });
+    menu.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => { if (a.getAttribute('aria-current') === 'page') set(false); });
+    });
+    // Keep focus inside the menu while it is open.
+    menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !isOpen()) return;
+      const items = Array.from(menu.querySelectorAll<HTMLElement>('a'));
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); button.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); button.focus(); }
+    });
+    button.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' && !e.shiftKey && isOpen()) { e.preventDefault(); firstLink?.focus(); }
+    });
+  }
+  setup();
+  document.addEventListener('astro:page-load', setup);
+  // The page is replaced on navigation; make sure nothing stays locked.
+  document.addEventListener('astro:after-swap', () => {
+    document.documentElement.style.overflow = '';
+    window.__lenis?.start();
+  });
+</script>
