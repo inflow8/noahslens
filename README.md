@@ -26,6 +26,8 @@ Optional overrides in `src/photos/photos.json`, keyed by `genre/filename`:
 
 Name, location, email, Instagram, the booking link for the Contact page, and all the words live in `src/site.config.ts`. Paste a Cal.com or Calendly link into `bookingUrl` and the calendar appears on the Contact page.
 
+The About page shows `src/assets/portrait.jpg` when that file exists. Replace it to change the portrait; delete it to hide it.
+
 ## Develop
 
 ```bash
