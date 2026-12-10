@@ -1,19 +1,16 @@
 ---
-/** Full-screen viewer. Native dialog, arrow keys, swipe, escape. Cross-fades. */
+/** Full-screen viewer. Native dialog, arrow keys, swipe, escape. Cross-fades between frames. */
 ---
 <dialog class="viewer" id="viewer" aria-label="Photograph viewer">
   <button class="close" type="button" data-close aria-label="Close">
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3l16 16M19 3L3 19" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3l16 16M19 3L3 19" stroke="currentColor" stroke-width="1.1" fill="none"/></svg>
   </button>
   <button class="edge prev" type="button" data-prev aria-label="Previous photograph"></button>
   <button class="edge next" type="button" data-next aria-label="Next photograph"></button>
   <figure class="stage">
     <img class="shot a" alt="" />
     <img class="shot b" alt="" />
-    <figcaption>
-      <span class="serif cap" data-cap></span>
-      <span class="serif count" data-count></span>
-    </figcaption>
+    <figcaption class="ui"><span data-count></span></figcaption>
   </figure>
 </dialog>
 
@@ -25,7 +22,7 @@
     background: var(--ink);
     color: var(--paper);
     opacity: 0;
-    transition: opacity 0.5s var(--ease);
+    transition: opacity 0.6s var(--ease);
   }
   .viewer::backdrop { background: transparent; }
   .viewer[open] { display: grid; }
@@ -44,55 +41,48 @@
     width: 100%; height: 100%; min-height: 0;
     object-fit: contain;
     opacity: 0;
-    transition: opacity 0.45s var(--ease);
+    transform: scale(0.985);
+    transition: opacity 0.6s var(--ease), transform 1.2s var(--ease-out);
   }
-  .shot.show { opacity: 1; }
+  .shot.show { opacity: 1; transform: none; }
 
   figcaption {
     grid-row: 2;
-    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-    font-size: var(--t-14); color: var(--paper-2);
+    display: flex; justify-content: flex-end;
+    color: var(--paper-3);
+    font-variant-numeric: tabular-nums;
     min-height: 1.4em;
   }
-  .count { color: var(--paper-3); font-variant-numeric: tabular-nums; }
 
   .close {
     position: absolute; top: clamp(0.75rem, 2vh, 1.25rem); right: clamp(0.75rem, 2vw, 1.5rem);
     z-index: 3; padding: 0.6rem; color: var(--paper-2);
-    transition: color 0.3s var(--ease);
+    transition: color 0.4s var(--ease), transform 0.6s var(--ease-out);
   }
-  .close:hover { color: var(--paper); }
+  .close:hover { color: var(--paper); transform: rotate(90deg); }
 
-  .edge {
-    position: absolute; top: 0; bottom: 4rem; width: 38%; z-index: 2;
-  }
+  .edge { position: absolute; top: 0; bottom: 4rem; width: 38%; z-index: 2; }
   .edge.prev { left: 0; cursor: w-resize; }
   .edge.next { right: 0; cursor: e-resize; }
   @media (hover: hover) {
-    .edge.prev { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M18 4L8 14l10 10' stroke='%23e9e1d5' stroke-width='1.3' fill='none'/></svg>") 14 14, w-resize; }
-    .edge.next { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M10 4l10 10-10 10' stroke='%23e9e1d5' stroke-width='1.3' fill='none'/></svg>") 14 14, e-resize; }
+    .edge.prev { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M18 4L8 14l10 10' stroke='%23e9e1d5' stroke-width='1.2' fill='none'/></svg>") 14 14, w-resize; }
+    .edge.next { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M10 4l10 10-10 10' stroke='%23e9e1d5' stroke-width='1.2' fill='none'/></svg>") 14 14, e-resize; }
   }
-  @media (max-width: 640px) {
-    .edge { bottom: 3.5rem; width: 50%; }
-  }
+  @media (max-width: 640px) { .edge { bottom: 3.5rem; width: 50%; } }
 </style>
 
 <script>
-  type Item = { src: string; caption: string; alt: string };
+  type Item = { src: string; alt: string };
 
   function setup() {
     const dialog = document.getElementById('viewer') as HTMLDialogElement | null;
     const scroll = document.querySelector<HTMLElement>('[data-scroll]');
-    if (!dialog || !scroll) return;
+    if (!dialog || !scroll || dialog.dataset.ready) return;
+    dialog.dataset.ready = '1';
 
     const figures = Array.from(scroll.querySelectorAll<HTMLElement>('figure.photo'));
-    const items: Item[] = figures.map((f) => ({
-      src: f.dataset.full || '',
-      caption: f.dataset.caption || '',
-      alt: f.dataset.alt || '',
-    }));
+    const items: Item[] = figures.map((f) => ({ src: f.dataset.full || '', alt: f.dataset.alt || '' }));
     const shots = [dialog.querySelector<HTMLImageElement>('.shot.a')!, dialog.querySelector<HTMLImageElement>('.shot.b')!];
-    const cap = dialog.querySelector<HTMLElement>('[data-cap]')!;
     const count = dialog.querySelector<HTMLElement>('[data-count]')!;
     let index = 0;
     let active = 0;
@@ -116,7 +106,6 @@
       };
       incoming.src = it.src;
       if (incoming.complete && incoming.naturalWidth) incoming.onload(new Event('load'));
-      cap.textContent = it.caption;
       count.textContent = `${index + 1} / ${items.length}`;
       preload(index + 1); preload(index - 1);
     };
@@ -124,6 +113,7 @@
     const open = (i: number, from: HTMLElement) => {
       opener = from;
       dialog.showModal();
+      window.__lenis?.stop();
       document.documentElement.style.overflow = 'hidden';
       show(i);
       requestAnimationFrame(() => dialog.classList.add('in'));
@@ -135,10 +125,10 @@
         dialog.close();
         shots.forEach((s) => { s.classList.remove('show'); s.removeAttribute('src'); });
         document.documentElement.style.overflow = '';
+        window.__lenis?.start();
         opener?.focus({ preventScroll: true });
       };
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      reduced ? done() : setTimeout(done, 480);
+      matchMedia('(prefers-reduced-motion: reduce)').matches ? done() : setTimeout(done, 560);
     };
 
     figures.forEach((f, i) => {
@@ -164,4 +154,5 @@
   }
 
   setup();
+  document.addEventListener('astro:page-load', setup);
 </script>

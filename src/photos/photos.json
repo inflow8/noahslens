@@ -1,8 +1,7 @@
 {
-  "_readme": "Optional overrides keyed by 'genre/filename'. Fields: caption, alt, hero (home page hero), door (the image standing for its genre on the home page), hide (removes it). Captions otherwise come from the filename.",
-  "travel/23-black-rock-city.jpg": { "hero": true },
-  "people/01.jpg": { "door": true },
-  "lifestyle/03.jpg": { "door": true },
-  "travel/01.jpg": { "door": true },
-  "travel/04-jellyfish-lake-palau.jpg": { "caption": "Jellyfish Lake, Palau" }
+  "_readme": "Optional overrides keyed by 'genre/filename'. Fields: alt, hero (home page hero), door (the image standing for its genre on the home page), hide (removes it). Order and pairing come from the filename: 03a-winter.jpg and 03b-winter.jpg hang side by side; 04-desert.jpg hangs alone. The word after the number names the theme and is used for alt text only.",
+  "travel/05-playa.jpg": { "hero": true },
+  "people/01-winter.jpg": { "door": true },
+  "lifestyle/02b-winter.jpg": { "door": true },
+  "travel/01-desert.jpg": { "door": true }
 }

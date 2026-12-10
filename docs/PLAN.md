@@ -15,7 +15,7 @@ Minimal, dark, Japanese, warm, refined, devotional, expert. Few words. Mostly co
 
 ## Concept: the tokonoma
 
-In a Japanese home, the tokonoma is the alcove where one object is displayed at a time, with space around it. That is the site. One image, then space, then the next. No grid of thumbnails, no cards, no captions competing with the work. A small vermilion seal (hanko) signs the pages the way a print is signed.
+In a Japanese home, the tokonoma is the alcove where one object is displayed at a time, with space around it. That is the site. One image, then space, then the next. No grid of thumbnails, no cards, no captions competing with the work. The one ambient element is bamboo moving behind a paper screen: light, not ink.
 
 ## Tokens
 
@@ -26,9 +26,8 @@ In a Japanese home, the tokonoma is the alcove where one object is displayed at 
 | ink-3 | `#2E2721` | hairlines |
 | paper | `#E9E1D5` | primary text, unbleached kinari |
 | paper-2 | `#A3978A` | secondary text |
-| shu | `#B0432B` | the seal only, never UI |
 
-Type: **Shippori Mincho** (name, titles, captions, numerals) and **Zen Kaku Gothic New** (nav, small text). Both Japanese typefaces with disciplined Latin. Self-hosted via Fontsource.
+Type: **Shippori Mincho** (name, titles, numerals) and **Zen Kaku Gothic New** (nav, small text). Both Japanese typefaces with disciplined Latin. Self-hosted woff2.
 
 Scale (px): 12, 14, 17, 22, 28, 40, 56, 80. Text left-aligned. Line length under 70 characters.
 
@@ -42,7 +41,7 @@ Home
 │   ┌──────────────────────────────┐       │
 │   │                              │       │
 │   │       hero photograph        │       │
-│   │                              │  [seal]│
+│   │                              │        │
 │   └──────────────────────────────┘       │
 │                                          │
 │   People          Lifestyle      Travel  │   <- three doors, one image each
@@ -78,7 +77,7 @@ Images alternate left and right of the column. Tall images are capped at 86vh. W
 
 ## Motion
 
-One moment: the hero develops in on load (opacity and a 1.03 to 1 scale over 1.6s), then the seal appears. Nothing else animates on scroll. The viewer cross-fades. All motion off under `prefers-reduced-motion`.
+One orchestrated moment on load: the hero develops in, then the mark, then one line. On scroll, the hero sinks under the page and each photograph rises into its frame (CSS scroll-driven animations, no JavaScript). Lenis smooths the wheel on desktop. Page changes morph the door image into the gallery's first frame (view transitions). The viewer cross-fades. All motion off under `prefers-reduced-motion`.
 
 ## Stack
 
@@ -90,10 +89,11 @@ One moment: the hero develops in on load (opacity and a 1.03 to 1 scale over 1.6
 Drop JPGs into `src/photos/people/`, `src/photos/lifestyle/`, `src/photos/travel/`.
 
 - Files sort by name. Prefix with numbers to order: `01-kauai.jpg`, `02-boulder.jpg`.
-- Caption comes from the filename: `03-north-shore-2024.jpg` becomes "North Shore, 2024". A trailing 4-digit year becomes the year.
-- Override any caption, alt text, or mark an image as the hero or a door image in `src/photos/photos.json`.
+- Filename is `NN-theme.jpg`: the number orders, the theme groups like with like (winter, tropics, desert). `NNa`/`NNb` hang as a pair.
+- No captions. Alt text, hero and door images live in `src/photos/photos.json`.
+- Contact page: email, phone, Instagram, and a discovery-call calendar (Cal.com or Calendly) from `site.bookingUrl`.
 - Edit name, location, email, Instagram, and the About text in `src/site.config.ts`.
 
 ## Not in V1
 
-Prints shop, contact form, blog, CMS. Kaizen later.
+Prints shop, blog, CMS. Kaizen later.

@@ -3,27 +3,25 @@ import sharp from 'sharp';
 import overridesJson from '../photos/photos.json';
 import { site, type GenreSlug } from '../site.config';
 
-type Override = {
-  caption?: string;
-  alt?: string;
-  hero?: boolean;
-  door?: boolean;
-  hide?: boolean;
-};
+type Override = { alt?: string; hero?: boolean; door?: boolean; hide?: boolean };
 
 export type Photo = {
-  id: string;            // 'people/01-kauai-2024.jpg'
+  id: string;            // 'people/03a-winter.jpg'
   genre: GenreSlug;
-  file: string;          // '01-kauai-2024.jpg'
+  file: string;
   image: ImageMetadata;
-  caption: string;       // 'Kauai, 2024'
+  order: number;         // 3
+  slot: string;          // 'a', 'b' or ''
+  theme: string;         // 'Winter'
   alt: string;
-  ratio: number;         // width / height
+  ratio: number;
   orientation: 'landscape' | 'portrait' | 'square';
-  tone: string;          // dominant color, shown while the image loads
+  tone: string;          // shown while the image loads
   hero: boolean;
   door: boolean;
 };
+
+export type Row = { kind: 'pair'; photos: [Photo, Photo] } | { kind: 'single'; photo: Photo };
 
 const overrides = overridesJson as Record<string, Override | string>;
 
@@ -32,34 +30,38 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true },
 );
 
-/** '03-north-shore-2024.jpg' -> 'North Shore, 2024' */
-export function captionFromFilename(file: string): string {
-  let base = file.replace(/\.[^.]+$/, '');
-  base = base.replace(/^\d+[-_ ]*/, '');          // leading order number
-  const year = base.match(/[-_ ](\d{4})$/);
-  if (year) base = base.slice(0, -year[0].length);
-  base = base.replace(/[-_]+/g, ' ').trim();
-  if (!base) return year ? year[1] : '';
-  base = base.split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  return year ? `${base}, ${year[1]}` : base;
+/** '03a-black-rock-city.jpg' -> { order: 3, slot: 'a', theme: 'Black Rock City' } */
+export function parseFilename(file: string) {
+  const base = file.replace(/\.[^.]+$/, '');
+  const m = base.match(/^(\d+)([a-z])?(?:[-_ ]+(.*))?$/i);
+  const order = m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+  const slot = m?.[2]?.toLowerCase() ?? '';
+  const raw = (m ? m[3] : base) ?? '';
+  const theme = raw
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+  return { order, slot, theme };
 }
 
 const toneCache = new Map<string, string>();
 
 async function dominantTone(image: ImageMetadata): Promise<string> {
   const fsPath = (image as ImageMetadata & { fsPath?: string }).fsPath;
-  if (!fsPath) return '#211C18';
+  if (!fsPath) return '#211c18';
   const cached = toneCache.get(fsPath);
   if (cached) return cached;
   try {
     const { dominant } = await sharp(fsPath).stats();
-    // Pull the tone toward the lacquer so a bright image doesn't flash.
     const mix = (c: number) => Math.round(c * 0.3 + 0x1a * 0.7);
     const hex = '#' + [dominant.r, dominant.g, dominant.b].map((c) => mix(c).toString(16).padStart(2, '0')).join('');
     toneCache.set(fsPath, hex);
     return hex;
   } catch {
-    return '#211C18';
+    return '#211c18';
   }
 }
 
@@ -82,14 +84,16 @@ export async function getPhotos(): Promise<Photo[]> {
 
     const image = mod.default;
     const ratio = image.width / image.height;
-    const caption = ov.caption ?? captionFromFilename(file);
+    const { order, slot, theme } = parseFilename(file);
     list.push({
       id,
       genre: genre as GenreSlug,
       file,
       image,
-      caption,
-      alt: ov.alt ?? (caption ? `${caption}. Photograph by ${site.name}.` : `Photograph by ${site.name}.`),
+      order,
+      slot,
+      theme,
+      alt: ov.alt ?? (theme ? `${theme}. Photograph by ${site.name}.` : `Photograph by ${site.name}.`),
       ratio,
       orientation: ratio > 1.05 ? 'landscape' : ratio < 0.95 ? 'portrait' : 'square',
       tone: await dominantTone(image),
@@ -98,13 +102,30 @@ export async function getPhotos(): Promise<Photo[]> {
     });
   }
 
-  list.sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
+  list.sort((a, b) => a.order - b.order || a.slot.localeCompare(b.slot) || a.file.localeCompare(b.file));
   all = list;
   return list;
 }
 
 export async function getGenre(genre: GenreSlug): Promise<Photo[]> {
   return (await getPhotos()).filter((p) => p.genre === genre);
+}
+
+/** Photographs grouped into rows: files sharing a number hang together. */
+export async function getRows(genre: GenreSlug): Promise<Row[]> {
+  const photos = await getGenre(genre);
+  const rows: Row[] = [];
+  for (let i = 0; i < photos.length; i++) {
+    const p = photos[i];
+    const next = photos[i + 1];
+    if (p.slot && next && next.order === p.order && next.slot) {
+      rows.push({ kind: 'pair', photos: [p, next] });
+      i++;
+    } else {
+      rows.push({ kind: 'single', photo: p });
+    }
+  }
+  return rows;
 }
 
 export async function getHero(): Promise<Photo | undefined> {

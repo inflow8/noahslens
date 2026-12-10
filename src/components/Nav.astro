@@ -1,16 +1,26 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
 import { site } from '../site.config';
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const items = [...site.genres.map((g) => ({ href: `/${g.slug}`, label: g.title })), { href: '/about', label: 'About' }];
+const items = [
+  ...site.genres.map((g) => ({ href: `/${g.slug}`, label: g.title })),
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+];
 ---
-<header class="nav">
+<header class:list={['nav', { overlay }]}>
   <a class="skip" href="#main">Skip to the work</a>
   <div class="wrap nav-row">
-    <a href="/" class="name serif" aria-label={`${site.name}, home`}>{site.name}</a>
+    <a href="/" class="mark" aria-label={`${site.name}, home`}>
+      <Image src={logo} alt="" width={120} densities={[1, 2]} loading="eager" />
+    </a>
     <nav aria-label="Sections">
       <ul>
         {items.map((i) => (
-          <li><a href={i.href} aria-current={path === i.href ? 'page' : undefined}>{i.label}</a></li>
+          <li><a class="ui" href={i.href} aria-current={path === i.href ? 'page' : undefined}>{i.label}</a></li>
         ))}
       </ul>
     </nav>
@@ -18,26 +28,38 @@ const items = [...site.genres.map((g) => ({ href: `/${g.slug}`, label: g.title }
 </header>
 
 <style>
-  .nav { padding-block: clamp(1.25rem, 3vw, 2.25rem); }
-  .nav-row { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; }
-  .name { font-size: var(--t-17); letter-spacing: 0.02em; color: var(--paper); }
-  ul { display: flex; gap: clamp(1rem, 2.5vw, 2.25rem); }
+  .nav { padding-block: clamp(1.25rem, 2.5vw, 2rem); position: relative; z-index: 5; }
+  .nav.overlay { position: absolute; inset: 0 0 auto 0; }
+  .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+  .mark { display: block; opacity: 0.92; transition: opacity 0.5s var(--ease); }
+  .mark:hover { opacity: 1; }
+  .mark :global(img) { height: 26px; width: auto; }
+  ul { display: flex; gap: clamp(1.1rem, 2.4vw, 2.5rem); }
   nav a {
-    font-size: var(--t-14);
+    display: inline-block;
     color: var(--paper-2);
-    padding-block: 0.25rem;
-    border-bottom: 1px solid transparent;
-    transition: color 0.4s var(--ease), border-color 0.4s var(--ease);
+    padding-block: 0.3rem;
+    position: relative;
+    transition: color 0.5s var(--ease);
+  }
+  nav a::after {
+    content: '';
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 1px; background: var(--paper);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.6s var(--ease-out);
   }
   nav a:hover { color: var(--paper); }
-  nav a[aria-current='page'] { color: var(--paper); border-bottom-color: var(--paper-3); }
+  nav a:hover::after { transform: scaleX(1); }
+  nav a[aria-current='page'] { color: var(--paper); }
+  nav a[aria-current='page']::after { transform: scaleX(1); background: var(--paper-3); }
   .skip {
     position: absolute; left: var(--gutter); top: -3rem;
-    background: var(--paper); color: var(--ink); padding: 0.5rem 0.75rem; font-size: var(--t-14);
+    background: var(--paper); color: var(--ink); padding: 0.5rem 0.75rem; font-size: var(--t-13);
   }
   .skip:focus { top: 0.5rem; z-index: 10; }
-  @media (max-width: 520px) {
-    .nav-row { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
-    ul { gap: 1.25rem; }
+  @media (max-width: 560px) {
+    .nav-row { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+    ul { gap: 1.1rem; flex-wrap: wrap; }
   }
 </style>

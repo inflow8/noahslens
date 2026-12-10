@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Bamboo from '../components/Bamboo.astro';
+import Booking from '../components/Booking.astro';
+import { site } from '../site.config';
+const tel = site.phone.replace(/[^+\d]/g, '');
+---
+<Base title="Contact" description={`Commissions and discovery calls with ${site.name}. ${site.email}.`}>
+  <section class="contact">
+    <Bamboo variant="cluster" side="left" />
+    <div class="wrap grid">
+      <div class="talk">
+        <h1 class="serif">Let's talk.</h1>
+        <p class="serif lede">For commissions, collaborations, and prints.</p>
+        <ul class="ways">
+          <li><a class="serif quiet way" href={`mailto:${site.email}`}>{site.email}</a></li>
+          {site.phone && <li><a class="serif quiet way" href={`tel:${tel}`}>{site.phone}</a></li>}
+          <li><a class="serif quiet way" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">@{site.instagram}</a></li>
+        </ul>
+        <p class="ui where">{site.location}. Working worldwide.</p>
+      </div>
+      <div class="book">
+        <h2 class="serif">{site.callTitle}</h2>
+        <p class="serif call-line">{site.callLine}</p>
+        <Booking />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { position: relative; }
+  .grid {
+    position: relative; z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: clamp(1rem, 2.5vw, 3rem);
+    row-gap: 4rem;
+    padding-block: clamp(2rem, 8vh, 6rem) clamp(2rem, 6vh, 4rem);
+  }
+  .talk { grid-column: 1 / span 5; }
+  .book { grid-column: 7 / span 6; }
+  h1 { font-size: var(--t-96); font-weight: 400; letter-spacing: -0.02em; line-height: 0.95; color: var(--paper); }
+  .lede { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.5rem; max-width: 24ch; }
+  .ways { margin-top: 3rem; display: flex; flex-direction: column; gap: 0.9rem; align-items: flex-start; }
+  .way { font-size: var(--t-32); line-height: 1.2; letter-spacing: -0.005em; }
+  .where { color: var(--paper-3); margin-top: 3rem; }
+  h2 { font-size: var(--t-48); font-weight: 400; letter-spacing: -0.012em; line-height: 1.05; color: var(--paper); }
+  .call-line { font-size: var(--t-20); color: var(--paper-2); margin-top: 1rem; margin-bottom: 2.25rem; max-width: 36ch; }
+  @media (max-width: 860px) {
+    .grid { display: flex; flex-direction: column; gap: 4rem; }
+  }
+</style>

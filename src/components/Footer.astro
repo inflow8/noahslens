@@ -1,29 +1,32 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
 import { site } from '../site.config';
-import Seal from './Seal.astro';
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
   <div class="wrap foot">
     <div class="foot-left">
       <p class="serif commission">{site.commissions}</p>
-      <p class="contact">
+      <p class="ui contact">
         <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+        {site.phone && <a class="link" href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone}</a>}
         <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
       </p>
     </div>
     <div class="foot-right">
-      <Seal size={28} />
-      <p class="colophon">{site.name}. {site.location}. {year}.</p>
+      <Image src={logo} alt="" width={80} densities={[1, 2]} class="foot-mark" />
+      <p class="ui colophon">{site.name}. {site.location}. {year}.</p>
     </div>
   </div>
 </footer>
 
 <style>
-  .footer { padding-block: clamp(4rem, 10vw, 8rem) clamp(2rem, 4vw, 3rem); }
+  .footer { padding-block: clamp(5rem, 12vw, 10rem) clamp(2rem, 4vw, 3rem); }
   .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; }
-  .commission { font-size: var(--t-22); color: var(--paper); margin-bottom: 1rem; }
-  .contact { display: flex; gap: 1.75rem; font-size: var(--t-14); color: var(--paper-2); }
-  .foot-right { display: flex; align-items: center; gap: 1rem; }
-  .colophon { font-size: var(--t-12); color: var(--paper-3); }
+  .commission { font-size: var(--t-24); color: var(--paper); margin-bottom: 1.1rem; }
+  .contact { display: flex; gap: 1.75rem; flex-wrap: wrap; color: var(--paper-2); }
+  .foot-right { display: flex; align-items: center; gap: 1.1rem; }
+  .foot-right :global(.foot-mark) { height: 18px; width: auto; opacity: 0.6; }
+  .colophon { color: var(--paper-3); }
 </style>

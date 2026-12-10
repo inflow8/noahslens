@@ -1,0 +1,55 @@
+---
+/**
+ * The discovery-call calendar. Reads site.bookingUrl: a Cal.com link embeds Cal, a Calendly link
+ * embeds Calendly, anything else becomes a plain link, and nothing falls back to email.
+ */
+import { site } from '../site.config';
+const url = site.bookingUrl.trim();
+let kind: 'cal' | 'calendly' | 'link' | 'none' = 'none';
+let calLink = '';
+try {
+  if (url) {
+    const u = new URL(url);
+    if (/(^|\.)cal\.com$/.test(u.hostname)) { kind = 'cal'; calLink = u.pathname.replace(/^\/+|\/+$/g, ''); }
+    else if (/(^|\.)calendly\.com$/.test(u.hostname)) kind = 'calendly';
+    else kind = 'link';
+  }
+} catch { kind = 'none'; }
+const calendlyUrl = kind === 'calendly'
+  ? `${url}${url.includes('?') ? '&' : '?'}hide_gdpr_banner=1&background_color=171311&text_color=e9e1d5&primary_color=a3978a`
+  : '';
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Discovery call')}`;
+---
+{kind === 'cal' && (
+  <div class="embed" data-lenis-prevent>
+    <div id="cal-inline" style="width:100%;height:100%;overflow:auto"></div>
+    <script is:inline data-astro-rerun define:vars={{ calLink }}>
+      (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+      Cal("init", { origin: "https://cal.com" });
+      Cal("inline", { elementOrSelector: "#cal-inline", calLink, layout: "month_view" });
+      Cal("ui", { theme: "dark", hideEventTypeDetails: false, layout: "month_view", styles: { branding: { brandColor: "#e9e1d5" } } });
+    </script>
+  </div>
+)}
+{kind === 'calendly' && (
+  <div class="embed" data-lenis-prevent>
+    <div class="calendly-inline-widget" data-url={calendlyUrl} style="min-width:300px;height:100%"></div>
+    <script is:inline data-astro-rerun src="https://assets.calendly.com/assets/external/widget.js" async></script>
+  </div>
+)}
+{kind === 'link' && (
+  <p class="serif plain"><a class="link" href={url} rel="noopener" target="_blank">Choose a time</a></p>
+)}
+{kind === 'none' && (
+  <p class="serif plain"><a class="link" href={mailto}>Email to arrange a time</a></p>
+)}
+
+<style>
+  .embed {
+    width: 100%;
+    height: min(720px, 78vh);
+    background: var(--ink-2);
+    overflow: hidden;
+  }
+  .plain { font-size: var(--t-20); color: var(--paper); }
+</style>

@@ -1,18 +1,22 @@
 ---
 /**
- * One photograph in the scroll. Responsive AVIF/WebP, dominant-tone placeholder,
- * sized so tall images never exceed the viewport and wide ones never exceed 1200px.
+ * One photograph. No caption: the work speaks. Responsive AVIF/WebP, a tone while loading,
+ * and a scroll-driven rise into its frame on browsers that support it.
  */
 import { Picture, getImage } from 'astro:assets';
 import type { Photo } from '../lib/photos';
 
 interface Props {
   photo: Photo;
-  index: number;
-  /** eager for the first image on a page. */
+  /** wide: full column. tall: a single upright image, offset. half: one of a pair. */
+  size: 'wide' | 'tall' | 'half';
+  side?: 'left' | 'right';
   priority?: boolean;
+  reveal?: boolean;
+  /** View-transition name, to morph from the home page door. */
+  tname?: string;
 }
-const { photo, index, priority = false } = Astro.props;
+const { photo, size, side = 'left', priority = false, reveal = true, tname } = Astro.props;
 
 const widths = [480, 768, 1080, 1440, 2000].filter((w) => w <= photo.image.width);
 if (!widths.includes(photo.image.width) && photo.image.width < 2000) widths.push(photo.image.width);
@@ -20,18 +24,19 @@ if (!widths.includes(photo.image.width) && photo.image.width < 2000) widths.push
 const full = await getImage({ src: photo.image, width: Math.min(2400, photo.image.width), format: 'webp', quality: 86 });
 
 const sizes =
-  photo.orientation === 'portrait'
-    ? '(max-width: 720px) calc(100vw - 2.5rem), min(720px, 86vh * ' + photo.ratio.toFixed(3) + ')'
-    : '(max-width: 1240px) calc(100vw - 2.5rem), 1200px';
+  size === 'wide'
+    ? '(max-width: 1240px) calc(100vw - 2.5rem), 1200px'
+    : size === 'half'
+      ? '(max-width: 720px) calc(100vw - 2.5rem), min(46vw, 640px)'
+      : '(max-width: 720px) calc(100vw - 2.5rem), min(680px, 84vh * ' + photo.ratio.toFixed(3) + ')';
 ---
 <figure
-  class:list={['photo', photo.orientation, index % 2 ? 'right' : 'left']}
+  class:list={['photo', size, side, photo.orientation, { reveal: reveal && !priority }]}
   style={`--ar:${photo.ratio.toFixed(4)}; --tone:${photo.tone}`}
   data-full={full.src}
-  data-caption={photo.caption}
   data-alt={photo.alt}
 >
-  <button class="frame" type="button" aria-label={`View ${photo.caption || 'photograph'} full screen`}>
+  <button class="frame" type="button" aria-label="View full screen" transition:name={tname}>
     <Picture
       src={photo.image}
       widths={widths}
@@ -45,18 +50,13 @@ const sizes =
       decoding="async"
     />
   </button>
-  {photo.caption && <figcaption class="serif">{photo.caption}</figcaption>}
 </figure>
 
 <style>
-  .photo {
-    --wide: min(100%, 1200px);
-    --tall: min(100%, 720px, calc(86svh * var(--ar)));
-    width: var(--wide);
-  }
-  .photo.portrait, .photo.square { width: var(--tall); }
-  .photo.right { margin-left: auto; }
-  .photo.right figcaption { text-align: right; }
+  .photo.wide { width: min(100%, 1200px); margin-inline: auto; }
+  .photo.tall { width: min(100%, 680px, calc(84svh * var(--ar))); }
+  .photo.tall.right { margin-left: auto; }
+  .photo.half { width: 100%; }
 
   .frame {
     display: block;
@@ -68,11 +68,4 @@ const sizes =
   }
   .frame :global(picture), .frame :global(img) { width: 100%; height: 100%; }
   .frame :global(img) { object-fit: cover; }
-
-  figcaption {
-    margin-top: 0.9rem;
-    font-size: var(--t-14);
-    color: var(--paper-2);
-    letter-spacing: 0.01em;
-  }
 </style>

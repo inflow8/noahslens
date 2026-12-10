@@ -1,0 +1,69 @@
+---
+/**
+ * Light through a paper screen, bamboo moving in it. The one ambient element on the site.
+ * Pure CSS: the silhouette masks a wash of paper-colored light and sways on a slow cycle.
+ */
+import stalk from '../assets/bamboo-stalk.png';
+import cluster from '../assets/bamboo-cluster.png';
+interface Props { variant?: 'stalk' | 'cluster'; side?: 'left' | 'right'; class?: string }
+const { variant = 'stalk', side = 'right', class: cls = '' } = Astro.props;
+const src = variant === 'stalk' ? stalk.src : cluster.src;
+---
+<div class:list={['bamboo', side, variant, cls]} aria-hidden="true">
+  <div class="glow"></div>
+  <div class="cane" style={`--mask: url('${src}')`}></div>
+</div>
+
+<style>
+  .bamboo {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .glow {
+    position: absolute;
+    width: 90vmin; height: 90vmin;
+    bottom: -20vmin;
+    background: radial-gradient(closest-side, rgba(233, 225, 213, 0.09), rgba(233, 225, 213, 0));
+  }
+  .cane {
+    position: absolute;
+    bottom: -8vh;
+    height: 118vh;
+    aspect-ratio: 1;
+    background: var(--paper);
+    opacity: 0.075;
+    filter: blur(1.1px);
+    -webkit-mask-image: var(--mask);
+    mask-image: var(--mask);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: bottom center;
+    mask-position: bottom center;
+    transform-origin: 50% 100%;
+    animation: sway 17s ease-in-out infinite alternate;
+  }
+  .right .glow { right: -25vmin; }
+  .right .cane { right: -16vh; }
+  .left .glow { left: -25vmin; }
+  .left .cane { left: -14vh; transform: scaleX(-1); animation-name: sway-mirrored; animation-duration: 21s; }
+  .cluster .cane { height: 100vh; }
+
+  @keyframes sway {
+    from { transform: rotate(-1.3deg) translateX(0); }
+    to { transform: rotate(1.1deg) translateX(0.6vh); }
+  }
+  @keyframes sway-mirrored {
+    from { transform: scaleX(-1) rotate(-1.1deg); }
+    to { transform: scaleX(-1) rotate(1.3deg); }
+  }
+  @media (max-width: 720px) {
+    .cane { height: 90vh; opacity: 0.06; }
+    .right .cane { right: -22vh; }
+    .left .cane { left: -20vh; }
+  }
+</style>

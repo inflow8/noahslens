@@ -1,4 +1,4 @@
-/* Shippori Mincho: name, titles, captions. Zen Kaku Gothic New: nav and small text. Latin subsets, self-hosted. */
+/* Shippori Mincho carries the words. Zen Kaku Gothic New carries the interface. Latin subsets, self-hosted. */
 @font-face { font-family: 'Shippori Mincho'; font-weight: 400; font-style: normal; font-display: swap;
   src: url('../assets/fonts/shippori-mincho-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Shippori Mincho'; font-weight: 500; font-style: normal; font-display: swap;
@@ -13,32 +13,36 @@
   src: url('../assets/fonts/zen-kaku-gothic-new-latin-500-normal.woff2') format('woff2'); }
 
 :root {
+  /* Black lacquer and unbleached paper. */
   --ink: #171311;
   --ink-2: #211c18;
   --ink-3: #2e2721;
   --paper: #e9e1d5;
   --paper-2: #a3978a;
   --paper-3: #6f655b;
-  --shu: #b0432b;
+  --paper-4: #3d352e;
 
   --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
   --sans: 'Zen Kaku Gothic New', 'Hiragino Sans', system-ui, sans-serif;
 
+  /* Type scale. Small sizes are fixed, large sizes breathe with the viewport. */
   --t-12: 0.75rem;
-  --t-14: 0.875rem;
+  --t-13: 0.8125rem;
+  --t-15: 0.9375rem;
   --t-17: 1.0625rem;
-  --t-22: 1.375rem;
-  --t-28: 1.75rem;
-  --t-40: 2.5rem;
-  --t-56: 3.5rem;
-  --t-80: 5rem;
+  --t-20: 1.25rem;
+  --t-24: clamp(1.25rem, 1.05rem + 0.9vw, 1.5rem);
+  --t-32: clamp(1.625rem, 1.2rem + 1.6vw, 2rem);
+  --t-48: clamp(2rem, 1.2rem + 3vw, 3rem);
+  --t-64: clamp(2.5rem, 1.4rem + 4.4vw, 4rem);
+  --t-96: clamp(3rem, 1.5rem + 6.5vw, 6rem);
 
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --measure: 34rem;
-  --column: 1400px;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --measure: 36rem;
+  --column: 1440px;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --slow: 1.6s;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: dark;
 }
@@ -55,7 +59,6 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  scroll-behavior: smooth;
 }
 
 body {
@@ -63,6 +66,7 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 main { flex: 1 0 auto; }
@@ -73,30 +77,49 @@ img { height: auto; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   outline: 1px solid var(--paper);
-  outline-offset: 4px;
-  border-radius: 1px;
+  outline-offset: 5px;
 }
 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
 ::selection { background: var(--paper); color: var(--ink); }
 
-h1, h2, h3, p, figure, ul, ol { margin: 0; }
+h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 
 .serif { font-family: var(--serif); font-weight: 400; }
 
-/* Text link: a hairline that lifts on hover. */
+/* Interface text: light gothic, gently tracked. */
+.ui { font-family: var(--sans); font-weight: 300; font-size: var(--t-13); letter-spacing: 0.04em; }
+
+/* A text link: a hairline that brightens and settles lower on hover. */
 .link {
-  position: relative;
   color: var(--paper);
   text-decoration: underline;
-  text-decoration-color: var(--paper-3);
+  text-decoration-color: var(--paper-4);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.35em;
-  transition: text-decoration-color 0.4s var(--ease), text-underline-offset 0.4s var(--ease);
+  text-underline-offset: 0.4em;
+  transition: text-decoration-color 0.5s var(--ease), text-underline-offset 0.5s var(--ease);
 }
-.link:hover { text-decoration-color: var(--paper); text-underline-offset: 0.5em; }
+.link:hover { text-decoration-color: var(--paper); text-underline-offset: 0.55em; }
+
+/* A quiet link: no line until hover, then one draws in from the left. */
+.quiet {
+  position: relative;
+  display: inline-block;
+  color: var(--paper);
+}
+.quiet::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -0.3em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out);
+}
+.quiet:hover::after, .quiet:focus-visible::after { transform: scaleX(1); }
 
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--column));
@@ -110,7 +133,43 @@ ul, ol { padding: 0; list-style: none; }
   white-space: nowrap;
 }
 
+/* Scroll-driven reveal. Each photograph rises into its frame and drifts gently while in view.
+   Browsers without scroll timelines simply show the image. */
+@supports (animation-timeline: view()) {
+  .reveal .frame {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  .reveal .frame img {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+@keyframes rise {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(2.5rem); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+@keyframes drift {
+  from { transform: translateY(-5%) scale(1.1); }
+  to { transform: translateY(5%) scale(1.1); }
+}
+
+/* Lenis smooth scroll. */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+.lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }
+
+/* View transitions between pages: a slow, even fade. */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--ease);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .reveal .frame, .reveal .frame img { animation: none !important; }
 }
