@@ -1,16 +1,12 @@
-/* Shippori Mincho carries the words. Zen Kaku Gothic New carries the interface. Latin subsets, self-hosted. */
-@font-face { font-family: 'Shippori Mincho'; font-weight: 400; font-style: normal; font-display: swap;
-  src: url('../assets/fonts/shippori-mincho-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Shippori Mincho'; font-weight: 500; font-style: normal; font-display: swap;
-  src: url('../assets/fonts/shippori-mincho-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Shippori Mincho'; font-weight: 600; font-style: normal; font-display: swap;
-  src: url('../assets/fonts/shippori-mincho-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Kaku Gothic New'; font-weight: 300; font-style: normal; font-display: swap;
-  src: url('../assets/fonts/zen-kaku-gothic-new-latin-300-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Kaku Gothic New'; font-weight: 400; font-style: normal; font-display: swap;
-  src: url('../assets/fonts/zen-kaku-gothic-new-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Kaku Gothic New'; font-weight: 500; font-style: normal; font-display: swap;
-  src: url('../assets/fonts/zen-kaku-gothic-new-latin-500-normal.woff2') format('woff2'); }
+/* One typeface: Futura, by way of Jost, its open revival. A single variable file, latin subset, self-hosted.
+   Light for the big words, book for reading, and gently tracked for the interface. */
+@font-face {
+  font-family: 'Jost';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/jost-latin-variable.woff2') format('woff2');
+}
 
 :root {
   /* Black lacquer and unbleached paper. */
@@ -22,8 +18,7 @@
   --paper-3: #6f655b;
   --paper-4: #3d352e;
 
-  --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
-  --sans: 'Zen Kaku Gothic New', 'Hiragino Sans', system-ui, sans-serif;
+  --sans: 'Jost', 'Futura PT', 'Futura', 'Century Gothic', 'Avenir Next', system-ui, sans-serif;
 
   /* Type scale. Small sizes are fixed, large sizes breathe with the viewport. */
   --t-12: 0.75rem;
@@ -38,7 +33,7 @@
   --t-96: clamp(3rem, 1.5rem + 6.5vw, 6rem);
 
   --gutter: clamp(1.25rem, 4vw, 4rem);
-  --measure: 36rem;
+  --measure: 34rem;
   --column: 1440px;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -53,12 +48,13 @@ html {
   background: var(--ink);
   color: var(--paper);
   font-family: var(--sans);
-  font-weight: 300;
+  font-weight: 400;
   font-size: 100%;
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1, 'liga' 1;
 }
 
 body {
@@ -87,10 +83,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 
-.serif { font-family: var(--serif); font-weight: 400; }
+/* The big words: light, close-set, a little air in the line. */
+.display { font-weight: 300; letter-spacing: -0.005em; line-height: 1.2; }
 
-/* Interface text: light gothic, gently tracked. */
-.ui { font-family: var(--sans); font-weight: 300; font-size: var(--t-13); letter-spacing: 0.04em; }
+/* Interface text: small, book weight, tracked open the way Futura likes it. */
+.ui { font-weight: 400; font-size: var(--t-13); letter-spacing: 0.09em; line-height: 1.5; }
 
 /* A text link: a hairline that brightens and settles lower on hover. */
 .link {
@@ -99,7 +96,7 @@ ul, ol { padding: 0; list-style: none; }
   text-decoration-color: var(--paper-4);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.4em;
-  transition: text-decoration-color 0.5s var(--ease), text-underline-offset 0.5s var(--ease);
+  transition: text-decoration-color 0.4s var(--ease), text-underline-offset 0.4s var(--ease);
 }
 .link:hover { text-decoration-color: var(--paper); text-underline-offset: 0.55em; }
 
@@ -112,12 +109,12 @@ ul, ol { padding: 0; list-style: none; }
 .quiet::after {
   content: '';
   position: absolute;
-  left: 0; right: 0; bottom: -0.3em;
+  left: 0; right: 0; bottom: -0.2em;
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.7s var(--ease-out);
+  transition: transform 0.6s var(--ease-out);
 }
 .quiet:hover::after, .quiet:focus-visible::after { transform: scaleX(1); }
 
@@ -133,13 +130,13 @@ ul, ol { padding: 0; list-style: none; }
   white-space: nowrap;
 }
 
-/* Scroll-driven reveal. Each photograph rises into its frame and drifts gently while in view.
-   Browsers without scroll timelines simply show the image. */
+/* Scroll-driven reveal. Each photograph rises into its frame as it enters, quickly, then drifts
+   gently while in view. Browsers without scroll timelines simply show the image. */
 @supports (animation-timeline: view()) {
   .reveal .frame {
     animation: rise linear both;
     animation-timeline: view();
-    animation-range: entry 0% entry 60%;
+    animation-range: entry 0% entry 40%;
   }
   .reveal .frame img {
     animation: drift linear both;
@@ -148,24 +145,23 @@ ul, ol { padding: 0; list-style: none; }
   }
 }
 @keyframes rise {
-  from { clip-path: inset(100% 0 0 0); transform: translateY(2.5rem); }
+  from { clip-path: inset(100% 0 0 0); transform: translateY(1.5rem); }
   to { clip-path: inset(0 0 0 0); transform: none; }
 }
 @keyframes drift {
-  from { transform: translateY(-5%) scale(1.1); }
-  to { transform: translateY(5%) scale(1.1); }
+  from { transform: translateY(-4%) scale(1.08); }
+  to { transform: translateY(4%) scale(1.08); }
 }
 
 /* Lenis smooth scroll. */
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
 .lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }
 
-/* View transitions between pages: a slow, even fade. */
+/* View transitions between pages: a quick, even fade. */
 ::view-transition-old(root), ::view-transition-new(root) {
-  animation-duration: 0.55s;
+  animation-duration: 0.4s;
   animation-timing-function: var(--ease);
 }
 

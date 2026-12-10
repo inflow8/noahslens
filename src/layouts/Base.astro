@@ -4,8 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../site.config';
-import minchoUrl from '../assets/fonts/shippori-mincho-latin-400-normal.woff2?url';
-import gothicUrl from '../assets/fonts/zen-kaku-gothic-new-latin-300-normal.woff2?url';
+import fontUrl from '../assets/fonts/jost-latin-variable.woff2?url';
 
 interface Props {
   title?: string;
@@ -53,8 +52,7 @@ const personLd = {
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href={minchoUrl} />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href={gothicUrl} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={fontUrl} />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
     <ClientRouter />
   </head>
@@ -73,7 +71,7 @@ const personLd = {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
   if (!reduced && !coarse && !window.__lenis) {
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.085, wheelMultiplier: 0.9 });
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.16, wheelMultiplier: 1, touchMultiplier: 1.4 });
     window.__lenis = lenis;
     document.addEventListener('astro:after-swap', () => lenis.scrollTo(0, { immediate: true, force: true }));
   }

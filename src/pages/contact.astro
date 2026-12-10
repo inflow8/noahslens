@@ -9,17 +9,16 @@ import { site } from '../site.config';
     <Bamboo variant="cluster" side="left" class="faint" />
     <div class="wrap grid">
       <div class="talk">
-        <h1 class="serif">Let's talk.</h1>
-        <p class="serif lede">{site.contactLede}</p>
+        <h1 class="display">Let's talk.</h1>
+        <p class="display lede">{site.contactLede}</p>
         <ul class="ways">
-          <li><a class="serif quiet way" href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li><a class="serif quiet way" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">@{site.instagram}</a></li>
+          <li><a class="display quiet way" href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a class="display quiet way" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">@{site.instagram}</a></li>
         </ul>
-        <p class="ui where">{site.location}. Working worldwide.</p>
       </div>
       <div class="book">
-        <h2 class="serif">{site.callTitle}</h2>
-        <p class="serif call-line">{site.callLine}</p>
+        <h2 class="display">{site.callTitle}</h2>
+        <p class="display call-line">{site.callLine}</p>
         <Booking />
       </div>
     </div>
@@ -39,12 +38,11 @@ import { site } from '../site.config';
   }
   .talk { grid-column: 1 / span 5; position: sticky; top: clamp(2rem, 8vh, 6rem); align-self: start; }
   .book { grid-column: 6 / span 7; }
-  h1 { font-size: var(--t-96); font-weight: 400; letter-spacing: -0.02em; line-height: 0.95; color: var(--paper); }
+  h1 { font-size: var(--t-96); line-height: 0.95; letter-spacing: -0.01em; color: var(--paper); }
   .lede { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.5rem; max-width: 26ch; line-height: 1.4; }
   .ways { margin-top: 3rem; display: flex; flex-direction: column; gap: 0.9rem; align-items: flex-start; }
   .way { font-size: var(--t-32); line-height: 1.2; letter-spacing: -0.005em; }
-  .where { color: var(--paper-2); margin-top: 3rem; }
-  h2 { font-size: var(--t-48); font-weight: 400; letter-spacing: -0.012em; line-height: 1.05; color: var(--paper); }
+  h2 { font-size: var(--t-48); line-height: 1.05; color: var(--paper); }
   .call-line { font-size: var(--t-20); color: var(--paper-2); margin-top: 1rem; margin-bottom: 2rem; max-width: 36ch; }
   @media (max-width: 900px) {
     .grid { display: flex; flex-direction: column; gap: 4rem; }

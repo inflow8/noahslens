@@ -15,42 +15,28 @@ export function getStaticPaths() {
 const { genre } = Astro.params as { genre: GenreSlug };
 const { title, line, next } = Astro.props as { title: string; line: string; next: { slug: string; title: string } };
 const rows = await getRows(genre);
-const photos = await getGenre(genre);
-const first = photos[0];
+const first = (await getGenre(genre))[0];
 const og = first ? new URL((await getImage({ src: first.image, width: 1200, format: 'jpg', quality: 80 })).src, site.url).href : undefined;
 ---
 <Base title={title} description={`${title}. ${line} Photography by ${site.name}.`} image={og}>
   <div class="wrap">
     <header class="head">
-      <div>
-        <h1 class="serif">{title}</h1>
-        <p class="serif line">{line}</p>
-      </div>
-      <p class="ui count">{photos.length} photographs</p>
+      <h1 class="display">{title}</h1>
+      <p class="display line">{line}</p>
     </header>
     <Scroll rows={rows} tname={`door-${genre}`} />
     <nav class="onward" aria-label="Next">
       <p class="ui onward-label">Next</p>
-      <a class="serif onward-link quiet" href={`/${next.slug}`}>{next.title}</a>
+      <a class="display onward-link quiet" href={`/${next.slug}`}>{next.title}</a>
     </nav>
   </div>
 </Base>
 
 <style>
-  .head {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
-    padding-block: clamp(2rem, 8vh, 6rem) clamp(1.5rem, 5vh, 4rem);
-  }
-  h1 {
-    font-size: var(--t-96);
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 0.95;
-    color: var(--paper);
-  }
+  .head { padding-block: clamp(2rem, 8vh, 6rem) clamp(1.5rem, 5vh, 4rem); }
+  h1 { font-size: var(--t-96); line-height: 0.95; letter-spacing: -0.01em; color: var(--paper); }
   .line { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.25rem; }
-  .count { color: var(--paper-2); }
   .onward { padding-block: clamp(4rem, 12vh, 9rem) 0; }
   .onward-label { color: var(--paper-3); }
-  .onward-link { font-size: var(--t-64); line-height: 1.05; letter-spacing: -0.012em; margin-top: 0.4rem; }
+  .onward-link { font-size: var(--t-64); line-height: 1.05; margin-top: 0.4rem; }
 </style>

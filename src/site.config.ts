@@ -40,7 +40,6 @@ export const site = {
     'I work slowly on purpose. The best frames arrive when nobody is performing.',
   ],
   commissions: 'Available for commissions on Kauai and worldwide.',
-  invite: 'Working on something?',
   callTitle: 'Book a discovery call',
   callLine: 'Thirty minutes, free, to talk through what you have in mind.',
   contactLede: 'Commissions, collaborations, prints. Start with a call or a note.',

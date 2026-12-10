@@ -1,14 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import Bamboo from '../components/Bamboo.astro';
 import { Picture, Image, getImage } from 'astro:assets';
 import logo from '../assets/logo.png';
 import { site } from '../site.config';
-import { getHero, getDoor, getGenre } from '../lib/photos';
+import { getHero, getDoor } from '../lib/photos';
 
 const hero = await getHero();
 const doors = await Promise.all(
-  site.genres.map(async (g) => ({ ...g, photo: await getDoor(g.slug), count: (await getGenre(g.slug)).length })),
+  site.genres.map(async (g) => ({ ...g, photo: await getDoor(g.slug) })),
 );
 const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format: 'jpg', quality: 80 })).src, site.url).href : undefined;
 ---
@@ -31,17 +30,20 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
       </div>
     )}
     <div class="veil"></div>
-    <Bamboo variant="stalk" side="right" />
     <div class="hero-words wrap">
       <Image src={logo} alt={site.name} width={360} densities={[1, 2]} class="hero-mark" loading="eager" />
-      <p class="serif hero-line">{site.heroLine}</p>
+      <p class="display hero-line" set:html={site.heroLine.split(/(?<=\.)\s+/).join("<br />")} />
     </div>
-    <div class="cue" aria-hidden="true"></div>
+    <a class="cue" href="#statement" aria-label="Scroll to the work" data-cue>
+      <svg width="18" height="44" viewBox="0 0 18 44" aria-hidden="true">
+        <path d="M9 0v42M1 34l8 8 8-8" fill="none" stroke="currentColor" stroke-width="1" />
+      </svg>
+    </a>
   </section>
 
-  <section class="statement wrap">
-    <p class="serif big">{site.statement}</p>
-    <p class="serif small">{site.statementSecond}</p>
+  <section class="statement wrap" id="statement">
+    <p class="display big">{site.statement}</p>
+    <p class="display small">{site.statementSecond}</p>
   </section>
 
   <section class="doors" aria-label="The work">
@@ -63,21 +65,14 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
           )}
         </div>
         <div class="door-words">
-          <h2 class="serif door-title">{d.title}</h2>
-          <p class="serif door-line">{d.line}</p>
-          <p class="ui door-count">{d.count} photographs</p>
+          <h2 class="display door-title">{d.title}</h2>
         </div>
       </a>
     ))}
   </section>
 
   <section class="invite wrap">
-    <p class="serif invite-line">{site.invite}</p>
-    <a class="serif invite-cta quiet" href="/contact" data-astro-reload>{site.callTitle}</a>
-    <p class="ui invite-contact">
-      <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
-      <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
-    </p>
+    <a class="display invite-cta quiet" href="/contact" data-astro-reload>{site.callTitle}</a>
   </section>
 </Base>
 
@@ -130,30 +125,34 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     animation: appear 1.6s var(--ease) 0.9s forwards;
   }
   .hero-line {
-    font-size: var(--t-24);
+    font-size: var(--t-20);
+    letter-spacing: 0.02em;
     color: var(--paper);
     max-width: 30ch;
-    line-height: 1.35;
+    line-height: 1.4;
     opacity: 0;
     animation: appear 1.6s var(--ease) 1.4s forwards;
   }
   @keyframes appear { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
   .cue {
-    position: absolute; right: var(--gutter); bottom: 0; z-index: 2;
-    width: 1px; height: clamp(3rem, 8vh, 5rem);
-    background: linear-gradient(to bottom, var(--paper-2), transparent);
-    transform-origin: top;
-    animation: cue 2.6s var(--ease) 2.2s infinite;
-    opacity: 0.8;
+    position: absolute; left: 50%; bottom: clamp(1.5rem, 4vh, 2.5rem); z-index: 2;
+    transform: translateX(-50%);
+    color: var(--paper);
+    padding: 0.5rem;
+    opacity: 0;
+    animation: cue-in 1.4s var(--ease) 2.2s forwards;
   }
-  @keyframes cue {
-    0% { transform: scaleY(0); opacity: 0; }
-    30% { opacity: 0.8; }
-    100% { transform: scaleY(1); opacity: 0; }
+  .cue svg { animation: cue-bob 2.8s var(--ease) 2.2s infinite; }
+  .cue:hover svg { animation-play-state: paused; transform: translateY(4px); transition: transform 0.6s var(--ease-out); }
+  @keyframes cue-in { to { opacity: 0.85; } }
+  @keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+  @supports (animation-timeline: scroll()) {
+    .cue { animation: cue-in 1.4s var(--ease) 2.2s forwards, cue-out linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 40svh; }
   }
+  @keyframes cue-out { to { opacity: 0; } }
 
   .statement { padding-block: clamp(7rem, 20vh, 14rem) clamp(5rem, 14vh, 10rem); }
-  .statement .big { font-size: var(--t-64); line-height: 1.12; letter-spacing: -0.012em; color: var(--paper); max-width: 16ch; }
+  .statement .big { font-size: var(--t-64); line-height: 1.12; color: var(--paper); max-width: 18ch; }
   .statement .small { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.4rem; max-width: 30ch; }
 
   /* Three doors. Each is a photograph and a word, with room around them. */
@@ -194,8 +193,6 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   .door.flip .door-words { grid-column: 1 / span 4; grid-row: 1; padding-left: 0; padding-right: clamp(0rem, 2vw, 2rem); }
   .door-title {
     font-size: var(--t-64);
-    font-weight: 400;
-    letter-spacing: -0.012em;
     line-height: 1;
     color: var(--paper);
     position: relative;
@@ -209,8 +206,6 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     transition: transform 0.9s var(--ease-out);
   }
   .door:hover .door-title::after, .door:focus-visible .door-title::after { transform: scaleX(1); }
-  .door-line { font-size: var(--t-20); color: var(--paper-2); margin-top: 1.25rem; max-width: 20ch; line-height: 1.4; }
-  .door-count { color: var(--paper-3); margin-top: 0.9rem; }
   @media (max-width: 900px) {
     .door { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
     .door-media { width: 100%; aspect-ratio: 5 / 4; }
@@ -218,8 +213,22 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   }
 
   .invite { padding-block: clamp(8rem, 20vh, 14rem) 0; }
-  .invite-cta { max-width: 14ch; display: inline-block; }
-  .invite-line { font-size: var(--t-24); color: var(--paper-2); }
-  .invite-cta { font-size: var(--t-48); line-height: 1.15; letter-spacing: -0.01em; margin-top: 0.8rem; }
-  .invite-contact { margin-top: 2.25rem; display: flex; gap: 1.75rem; flex-wrap: wrap; color: var(--paper-2); }
+  .invite-cta { font-size: var(--t-64); line-height: 1.1; letter-spacing: -0.01em; }
 </style>
+
+<script>
+  function cue() {
+    const a = document.querySelector<HTMLAnchorElement>('[data-cue]');
+    if (!a || a.dataset.ready) return;
+    a.dataset.ready = '1';
+    a.addEventListener('click', (e) => {
+      const target = document.getElementById('statement');
+      if (!target) return;
+      e.preventDefault();
+      if (window.__lenis) window.__lenis.scrollTo(target, { offset: -24, duration: 1.1 });
+      else target.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  cue();
+  document.addEventListener('astro:page-load', cue);
+</script>

@@ -30,7 +30,7 @@ const items = [
       {items.map((i, n) => (
         <li style={`--i:${n}`}>
           <a
-            class="serif menu-link"
+            class="display menu-link"
             href={i.href}
             aria-current={path === i.href ? 'page' : undefined}
             data-astro-reload={i.href === '/contact' ? true : undefined}
@@ -41,7 +41,6 @@ const items = [
     <p class="ui menu-foot" style={`--i:${items.length}`}>
       <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
       <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
-      <span class="where">{site.location}</span>
     </p>
   </nav>
 </div>
@@ -98,7 +97,6 @@ const items = [
     display: inline-block;
     font-size: var(--t-64);
     line-height: 1.15;
-    letter-spacing: -0.015em;
     color: var(--paper-2);
     position: relative;
     transition: color 0.5s var(--ease);
@@ -114,7 +112,6 @@ const items = [
   .menu-link:hover::after, .menu-link:focus-visible::after { transform: scaleX(1); }
   .menu-link[aria-current='page']::after { transform: scaleX(1); background: var(--paper-3); }
   .menu-foot { margin-top: clamp(2.5rem, 6vh, 4rem); display: flex; gap: 1.75rem; flex-wrap: wrap; color: var(--paper-2); }
-  .menu-foot .where { color: var(--paper-3); }
 
   .skip {
     position: absolute; left: var(--gutter); top: -3rem;

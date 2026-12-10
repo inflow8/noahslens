@@ -15,7 +15,7 @@ Minimal, dark, Japanese, warm, refined, devotional, expert. Few words. Mostly co
 
 ## Concept: the tokonoma
 
-In a Japanese home, the tokonoma is the alcove where one object is displayed at a time, with space around it. That is the site. One image, then space, then the next. No grid of thumbnails, no cards, no captions competing with the work. The one ambient element is bamboo moving behind a paper screen: light, not ink.
+In a Japanese home, the tokonoma is the alcove where one object is displayed at a time, with space around it. That is the site. One image, then space, then the next. No grid of thumbnails, no cards, no captions competing with the work. The one ambient element, on the Contact page only, is bamboo moving behind a paper screen: light, not ink.
 
 ## Tokens
 
@@ -27,7 +27,7 @@ In a Japanese home, the tokonoma is the alcove where one object is displayed at 
 | paper | `#E9E1D5` | primary text, unbleached kinari |
 | paper-2 | `#A3978A` | secondary text |
 
-Type: **Shippori Mincho** (name, titles, numerals) and **Zen Kaku Gothic New** (nav, small text). Both Japanese typefaces with disciplined Latin. Self-hosted woff2.
+Type: **Futura**, served as Jost, its open revival, in one variable file. Light for the big words, book for reading, tracked open for the interface.
 
 Scale (px): 12, 14, 17, 22, 28, 40, 56, 80. Text left-aligned. Line length under 70 characters.
 
