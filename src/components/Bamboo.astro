@@ -21,6 +21,8 @@ const src = variant === 'stalk' ? stalk.src : cluster.src;
     overflow: clip;
     pointer-events: none;
     z-index: 1;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
   }
   .glow {
     position: absolute;
@@ -48,7 +50,7 @@ const src = variant === 'stalk' ? stalk.src : cluster.src;
     animation: sway 17s ease-in-out infinite alternate;
   }
   .right .glow { right: -25vmin; }
-  .right .cane { right: -16vh; }
+  .right .cane { right: -24vh; }
   .left .glow { left: -25vmin; }
   .left .cane { left: -14vh; transform: scaleX(-1); animation-name: sway-mirrored; animation-duration: 21s; }
   .cluster .cane { height: 100vh; }
@@ -63,7 +65,7 @@ const src = variant === 'stalk' ? stalk.src : cluster.src;
   }
   @media (max-width: 720px) {
     .cane { height: 90vh; opacity: 0.06; }
-    .right .cane { right: -22vh; }
+    .right .cane { right: -30vh; }
     .left .cane { left: -20vh; }
   }
 </style>

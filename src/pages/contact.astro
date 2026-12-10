@@ -29,7 +29,7 @@ const tel = site.phone.replace(/[^+\d]/g, '');
 </Base>
 
 <style>
-  .contact { position: relative; }
+  .contact { position: relative; min-height: calc(100svh - 6rem); }
   .grid {
     position: relative; z-index: 2;
     display: grid;
@@ -44,7 +44,7 @@ const tel = site.phone.replace(/[^+\d]/g, '');
   .lede { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.5rem; max-width: 24ch; }
   .ways { margin-top: 3rem; display: flex; flex-direction: column; gap: 0.9rem; align-items: flex-start; }
   .way { font-size: var(--t-32); line-height: 1.2; letter-spacing: -0.005em; }
-  .where { color: var(--paper-3); margin-top: 3rem; }
+  .where { color: var(--paper-2); margin-top: 3rem; }
   h2 { font-size: var(--t-48); font-weight: 400; letter-spacing: -0.012em; line-height: 1.05; color: var(--paper); }
   .call-line { font-size: var(--t-20); color: var(--paper-2); margin-top: 1rem; margin-bottom: 2.25rem; max-width: 36ch; }
   @media (max-width: 860px) {

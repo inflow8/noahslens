@@ -71,7 +71,7 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   </section>
 
   <section class="invite wrap">
-    <p class="serif invite-line">{site.commissions}</p>
+    <p class="serif invite-line">Working on something?</p>
     <a class="serif invite-cta quiet" href="/contact">{site.callTitle}</a>
     <p class="ui invite-contact">
       <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
@@ -97,6 +97,7 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   }
   .hero-media :global(picture), .hero-media :global(img) { width: 100%; height: 100%; }
   .hero-media :global(img) { object-fit: cover; object-position: center; }
+  @media (max-width: 720px) { .hero-media :global(img) { object-position: 68% center; } }
   @keyframes develop {
     from { opacity: 0; transform: scale(1.06); }
     to { opacity: 1; transform: none; }
@@ -150,13 +151,9 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     100% { transform: scaleY(1); opacity: 0; }
   }
 
-  .statement {
-    padding-block: clamp(7rem, 20vh, 14rem) clamp(5rem, 14vh, 10rem);
-    max-width: 24ch;
-    margin-left: max(var(--gutter), calc((100% - var(--column)) / 2));
-  }
-  .statement .big { font-size: var(--t-64); line-height: 1.12; letter-spacing: -0.012em; color: var(--paper); }
-  .statement .small { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.4rem; }
+  .statement { padding-block: clamp(7rem, 20vh, 14rem) clamp(5rem, 14vh, 10rem); }
+  .statement .big { font-size: var(--t-64); line-height: 1.12; letter-spacing: -0.012em; color: var(--paper); max-width: 16ch; }
+  .statement .small { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.4rem; max-width: 30ch; }
 
   /* Three doors. Each is a photograph and a word, with room around them. */
   .doors { display: flex; flex-direction: column; gap: clamp(5rem, 14vh, 11rem); }
@@ -211,18 +208,15 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     transition: transform 0.9s var(--ease-out);
   }
   .door:hover .door-title::after, .door:focus-visible .door-title::after { transform: scaleX(1); }
-  .door-count { color: var(--paper-3); margin-top: 1.1rem; }
+  .door-count { color: var(--paper-2); margin-top: 1.1rem; }
   @media (max-width: 900px) {
     .door { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
     .door-media { width: 100%; aspect-ratio: 5 / 4; }
     .door-words { padding: 0 !important; }
   }
 
-  .invite {
-    padding-block: clamp(8rem, 20vh, 14rem) 0;
-    max-width: var(--measure);
-    margin-left: max(var(--gutter), calc((100% - var(--column)) / 2));
-  }
+  .invite { padding-block: clamp(8rem, 20vh, 14rem) 0; }
+  .invite-cta { max-width: 14ch; display: inline-block; }
   .invite-line { font-size: var(--t-24); color: var(--paper-2); }
   .invite-cta { font-size: var(--t-48); line-height: 1.15; letter-spacing: -0.01em; margin-top: 0.8rem; }
   .invite-contact { margin-top: 2.25rem; display: flex; gap: 1.75rem; flex-wrap: wrap; color: var(--paper-2); }
