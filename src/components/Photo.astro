@@ -25,7 +25,7 @@ const full = await getImage({ src: photo.image, width: Math.min(2400, photo.imag
 
 const sizes =
   size === 'wide'
-    ? '(max-width: 1240px) calc(100vw - 2.5rem), 1200px'
+    ? '(max-width: 1080px) calc(100vw - 2.5rem), 1040px'
     : size === 'half'
       ? '(max-width: 720px) calc(100vw - 2.5rem), min(46vw, 640px)'
       : '(max-width: 720px) calc(100vw - 2.5rem), min(680px, 84vh * ' + photo.ratio.toFixed(3) + ')';
@@ -53,10 +53,11 @@ const sizes =
 </figure>
 
 <style>
-  .photo.wide { width: min(100%, 1200px); margin-inline: auto; }
+  .photo.wide { width: min(100%, 1040px); }
   .photo.tall { width: min(100%, 680px, calc(84svh * var(--ar))); }
-  .photo.tall.right { margin-left: auto; }
-  .photo.tall.center { margin-inline: auto; }
+  .photo.left { margin-right: auto; }
+  .photo.right { margin-left: auto; }
+  .photo.center { margin-inline: auto; }
   .photo.half { width: 100%; }
 
   .frame {

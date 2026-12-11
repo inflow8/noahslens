@@ -30,24 +30,20 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     )}
     <div class="veil"></div>
     <div class="hero-words wrap">
-      <p class="display hero-line" set:html={site.heroLine.split(/(?<=\.)\s+/).join("<br />")} />
+      <h1 class="display hero-name">{site.name}</h1>
+      <p class="display hero-line">{site.heroLine}</p>
     </div>
-    <a class="cue" href="#statement" aria-label="Scroll to the work" data-cue>
+    <a class="cue" href="#work" aria-label="Scroll to the work" data-cue>
       <svg width="18" height="44" viewBox="0 0 18 44" aria-hidden="true">
         <path d="M9 0v42M1 34l8 8 8-8" fill="none" stroke="currentColor" stroke-width="1" />
       </svg>
     </a>
   </section>
 
-  <section class="statement wrap" id="statement">
-    <p class="display big">{site.statement}</p>
-    <p class="display small">{site.statementSecond}</p>
-  </section>
-
-  <section class="doors wrap" aria-label="The work">
+  <section class="doors wrap" id="work" aria-label="The work">
     {doors.map((d) => (
       <a class="door" href={`/${d.slug}`}>
-        <div class="door-media" style={`--tone:${d.photo?.tone ?? 'var(--ink-2)'}; --ar:${d.photo?.ratio.toFixed(4) ?? '1.5'}`} transition:name={`door-${d.slug}`}>
+        <div class="door-media" style={`--tone:${d.photo?.tone ?? 'var(--ink-2)'}`} transition:name={`door-${d.slug}`}>
           {d.photo && (
             <Picture
               src={d.photo.image}
@@ -91,7 +87,10 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   }
   .hero-media :global(picture), .hero-media :global(img) { width: 100%; height: 100%; }
   .hero-media :global(img) { object-fit: cover; object-position: center; }
-  @media (max-width: 720px) { .hero-media :global(img) { object-position: 68% center; } }
+  @media (max-width: 720px) {
+    .hero-media :global(img) { object-position: 68% center; }
+    .hero-words { padding-bottom: 6.5rem; }
+  }
   @keyframes develop {
     from { opacity: 0; transform: scale(1.06); }
     to { opacity: 1; transform: none; }
@@ -115,16 +114,23 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   .hero-words {
     position: relative; z-index: 2;
     padding-bottom: clamp(3.5rem, 10vh, 7rem);
-    display: flex; flex-direction: column; align-items: flex-start; gap: 1.4rem;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem;
+  }
+  .hero-name {
+    font-size: var(--t-96);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: var(--paper);
+    opacity: 0;
+    animation: appear 1.6s var(--ease) 0.8s forwards;
   }
   .hero-line {
-    font-size: var(--t-32);
-    letter-spacing: 0.005em;
-    color: var(--paper);
-    max-width: 24ch;
+    font-size: var(--t-20);
+    letter-spacing: 0.01em;
+    color: var(--paper-2);
     line-height: 1.3;
     opacity: 0;
-    animation: appear 1.6s var(--ease) 1s forwards;
+    animation: appear 1.6s var(--ease) 1.3s forwards;
   }
   @keyframes appear { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
   .cue {
@@ -144,21 +150,17 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   }
   @keyframes cue-out { to { opacity: 0; } }
 
-  .statement { padding-block: clamp(7rem, 20vh, 14rem) clamp(5rem, 14vh, 10rem); }
-  .statement .big { font-size: var(--t-64); line-height: 1.12; color: var(--paper); max-width: 18ch; }
-  .statement .small { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.4rem; max-width: 30ch; }
-
-  /* Three doors, side by side, each photograph at its own proportion, feet on one line. */
+  /* Three doors, side by side, all cut to the same proportion. */
   .doors {
+    padding-block: clamp(6rem, 16vh, 12rem) 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     column-gap: clamp(1rem, 2.5vw, 3rem);
     row-gap: 4rem;
-    align-items: end;
   }
   .door { display: block; }
   .door-media {
-    aspect-ratio: var(--ar);
+    aspect-ratio: 4 / 5;
     background: var(--tone);
     overflow: hidden;
   }
@@ -199,7 +201,7 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     if (!a || a.dataset.ready) return;
     a.dataset.ready = '1';
     a.addEventListener('click', (e) => {
-      const target = document.getElementById('statement');
+      const target = document.getElementById('work');
       if (!target) return;
       e.preventDefault();
       if (window.__lenis) window.__lenis.scrollTo(target, { offset: -24, duration: 1.1 });

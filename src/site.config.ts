@@ -25,25 +25,22 @@ export const site = {
 
   // The three houses, in nav order. Each gets one line under its title.
   genres: [
-    { slug: 'people', title: 'People', line: 'Faces, held still for a moment.' },
-    { slug: 'lifestyle', title: 'Lifestyle', line: 'Days as they were actually lived.' },
-    { slug: 'travel', title: 'Travel', line: 'Places, and the light that was there.' },
+    { slug: 'people', title: 'People', line: 'Portraits.' },
+    { slug: 'lifestyle', title: 'Lifestyle', line: 'Everyday life.' },
+    { slug: 'travel', title: 'Travel', line: 'Places.' },
   ] as const,
 
-  // Words. Few of them.
-  heroLine: 'Photographer on Kauai. Working worldwide.',
-  statement: 'I photograph people the way light finds them.',
-  statementSecond: 'Unhurried, close, true.',
+  // Words. Plain ones.
+  heroLine: 'Photographer. Kauai, Hawaii.',
   about: [
-    'Born in Wailua, on the east side of Kauai, the youngest of five. I picked up a camera at fifteen, shooting at a ski resort, and never put it down. By eighteen it was the whole job.',
-    'Seven years of commercial work followed: portraits, then campaigns, then film and live broadcast, from wake surf contests to boat launches. I learned to work fast under pressure. What I kept from it is the opposite. Patience.',
-    'I read a room the way I read light. I notice where the energy moves and where it stalls, and I wait for the moment people stop performing. That is where the photograph is.',
-    'Home is Kauai. I shoot on the island and travel for the right light, the right people, the right story.',
+    'I am a photographer based on Kauai, Hawaii. I photograph people, lifestyle, and travel.',
+    'I started at fifteen, shooting at a ski resort, and went full time at eighteen. From 2018 to 2025 I ran a commercial photo and video production company, working on portraits, ad campaigns, video, and live broadcasts for brands and events.',
+    'I live on Kauai and travel for work.',
   ],
   commissions: 'Available for commissions on Kauai and worldwide.',
   callTitle: 'Book a discovery call',
-  callLine: 'Thirty minutes, free, to talk through what you have in mind.',
-  contactLede: 'Commissions, collaborations, prints. Start with a call or a note.',
+  callLine: 'A free 30-minute call to talk about your project.',
+  contactLede: 'Commissions, collaborations, and prints.',
 };
 
 export type GenreSlug = (typeof site.genres)[number]['slug'];

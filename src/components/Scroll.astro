@@ -1,5 +1,5 @@
 ---
-/** The scroll: one photograph at a time, centered, with space between. */
+/** The scroll: one photograph at a time, staggered left and right down the column. */
 import type { Photo as PhotoData } from '../lib/photos';
 import Photo from './Photo.astro';
 import Viewer from './Viewer.astro';
@@ -12,7 +12,7 @@ const { photos, tname } = Astro.props;
       <Photo
         photo={p}
         size={p.orientation === 'landscape' ? 'wide' : 'tall'}
-        side="center"
+        side={i % 2 === 0 ? 'left' : 'right'}
         priority={i === 0}
         tname={i === 0 ? tname : undefined}
       />
@@ -27,7 +27,7 @@ const { photos, tname } = Astro.props;
   .scroll {
     display: flex;
     flex-direction: column;
-    gap: clamp(4rem, 12vh, 10rem);
+    gap: clamp(3rem, 10vh, 8rem);
     padding-block: clamp(1rem, 4vh, 3rem) clamp(2rem, 6vh, 5rem);
   }
   .empty { color: var(--paper-2); font-size: var(--t-24); padding-block: 6rem; }
