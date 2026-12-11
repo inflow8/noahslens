@@ -62,6 +62,11 @@ const personLd = {
       <slot />
     </main>
     {!bare && <Footer />}
+    <button class="top" type="button" aria-label="Back to top" data-top hidden>
+      <svg width="14" height="34" viewBox="0 0 14 34" aria-hidden="true">
+        <path d="M7 34V2M1 8l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1" />
+      </svg>
+    </button>
   </body>
 </html>
 
@@ -75,4 +80,39 @@ const personLd = {
     window.__lenis = lenis;
     document.addEventListener('astro:after-swap', () => lenis.scrollTo(0, { immediate: true, force: true }));
   }
+
+  // Back to top: appears after one screen of scroll.
+  function top() {
+    const b = document.querySelector<HTMLButtonElement>('[data-top]');
+    if (!b || b.dataset.ready) return;
+    b.dataset.ready = '1';
+    b.hidden = false;
+    const show = () => b.classList.toggle('is-on', window.scrollY > window.innerHeight);
+    addEventListener('scroll', show, { passive: true });
+    show();
+    b.addEventListener('click', () => {
+      if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 });
+      else window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    });
+  }
+  top();
+  document.addEventListener('astro:page-load', top);
 </script>
+
+<style>
+  .top {
+    position: fixed;
+    right: clamp(0.75rem, 2vw, 1.5rem);
+    bottom: clamp(0.75rem, 2vw, 1.5rem);
+    z-index: 30;
+    padding: 0.75rem;
+    color: var(--paper-2);
+    opacity: 0;
+    transform: translateY(0.5rem);
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), color 0.4s var(--ease);
+  }
+  .top.is-on { opacity: 0.7; transform: none; pointer-events: auto; }
+  .top:hover, .top:focus-visible { color: var(--paper); opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .top { transition: none; } }
+</style>
