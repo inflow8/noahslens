@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Scroll from '../components/Scroll.astro';
 import { getImage } from 'astro:assets';
 import { site, type GenreSlug } from '../site.config';
-import { getRows, getGenre } from '../lib/photos';
+import { getGenre } from '../lib/photos';
 
 export function getStaticPaths() {
   return site.genres.map((g, i) => ({
@@ -14,8 +14,8 @@ export function getStaticPaths() {
 
 const { genre } = Astro.params as { genre: GenreSlug };
 const { title, line, next } = Astro.props as { title: string; line: string; next: { slug: string; title: string } };
-const rows = await getRows(genre);
-const first = (await getGenre(genre))[0];
+const photos = await getGenre(genre);
+const first = photos[0];
 const og = first ? new URL((await getImage({ src: first.image, width: 1200, format: 'jpg', quality: 80 })).src, site.url).href : undefined;
 ---
 <Base title={title} description={`${title}. ${line} Photography by ${site.name}.`} image={og}>
@@ -24,7 +24,7 @@ const og = first ? new URL((await getImage({ src: first.image, width: 1200, form
       <h1 class="display">{title}</h1>
       <p class="display line">{line}</p>
     </header>
-    <Scroll rows={rows} tname={`door-${genre}`} />
+    <Scroll photos={photos} tname={`door-${genre}`} />
     <nav class="onward" aria-label="Next">
       <p class="ui onward-label">Next</p>
       <a class="display onward-link quiet" href={`/${next.slug}`}>{next.title}</a>

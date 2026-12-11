@@ -10,7 +10,7 @@ interface Props {
   photo: Photo;
   /** wide: full column. tall: a single upright image, offset. half: one of a pair. */
   size: 'wide' | 'tall' | 'half';
-  side?: 'left' | 'right';
+  side?: 'left' | 'right' | 'center';
   priority?: boolean;
   reveal?: boolean;
   /** View-transition name, to morph from the home page door. */
@@ -56,6 +56,7 @@ const sizes =
   .photo.wide { width: min(100%, 1200px); margin-inline: auto; }
   .photo.tall { width: min(100%, 680px, calc(84svh * var(--ar))); }
   .photo.tall.right { margin-left: auto; }
+  .photo.tall.center { margin-inline: auto; }
   .photo.half { width: 100%; }
 
   .frame {

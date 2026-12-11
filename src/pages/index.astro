@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { Picture, Image, getImage } from 'astro:assets';
-import logo from '../assets/logo.png';
+import { Picture, getImage } from 'astro:assets';
 import { site } from '../site.config';
 import { getHero, getDoor } from '../lib/photos';
 
@@ -31,7 +30,6 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     )}
     <div class="veil"></div>
     <div class="hero-words wrap">
-      <Image src={logo} alt={site.name} width={360} densities={[1, 2]} class="hero-mark" loading="eager" />
       <p class="display hero-line" set:html={site.heroLine.split(/(?<=\.)\s+/).join("<br />")} />
     </div>
     <a class="cue" href="#statement" aria-label="Scroll to the work" data-cue>
@@ -46,15 +44,15 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     <p class="display small">{site.statementSecond}</p>
   </section>
 
-  <section class="doors" aria-label="The work">
-    {doors.map((d, i) => (
-      <a class:list={['door', i % 2 ? 'flip' : '']} href={`/${d.slug}`}>
-        <div class="door-media" style={`--tone:${d.photo?.tone ?? 'var(--ink-2)'}`} transition:name={`door-${d.slug}`}>
+  <section class="doors wrap" aria-label="The work">
+    {doors.map((d) => (
+      <a class="door" href={`/${d.slug}`}>
+        <div class="door-media" style={`--tone:${d.photo?.tone ?? 'var(--ink-2)'}; --ar:${d.photo?.ratio.toFixed(4) ?? '1.5'}`} transition:name={`door-${d.slug}`}>
           {d.photo && (
             <Picture
               src={d.photo.image}
               widths={[640, 960, 1280, 1800].filter((w) => w <= d.photo!.image.width)}
-              sizes="(max-width: 900px) 100vw, 62vw"
+              sizes="(max-width: 720px) calc(100vw - 2.5rem), 31vw"
               formats={['avif']}
               fallbackFormat="webp"
               quality={80}
@@ -119,19 +117,14 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     padding-bottom: clamp(3.5rem, 10vh, 7rem);
     display: flex; flex-direction: column; align-items: flex-start; gap: 1.4rem;
   }
-  .hero-words :global(.hero-mark) {
-    width: clamp(120px, 14vw, 190px); height: auto;
-    opacity: 0;
-    animation: appear 1.6s var(--ease) 0.9s forwards;
-  }
   .hero-line {
-    font-size: var(--t-20);
-    letter-spacing: 0.02em;
+    font-size: var(--t-32);
+    letter-spacing: 0.005em;
     color: var(--paper);
-    max-width: 30ch;
-    line-height: 1.4;
+    max-width: 24ch;
+    line-height: 1.3;
     opacity: 0;
-    animation: appear 1.6s var(--ease) 1.4s forwards;
+    animation: appear 1.6s var(--ease) 1s forwards;
   }
   @keyframes appear { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
   .cue {
@@ -155,61 +148,45 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   .statement .big { font-size: var(--t-64); line-height: 1.12; color: var(--paper); max-width: 18ch; }
   .statement .small { font-size: var(--t-24); color: var(--paper-2); margin-top: 1.4rem; max-width: 30ch; }
 
-  /* Three doors. Each is a photograph and a word, with room around them. */
-  .doors { display: flex; flex-direction: column; gap: clamp(5rem, 14vh, 11rem); }
-  .door {
+  /* Three doors, side by side, each photograph at its own proportion, feet on one line. */
+  .doors {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    align-items: center;
+    grid-template-columns: repeat(3, 1fr);
     column-gap: clamp(1rem, 2.5vw, 3rem);
-    width: min(100% - 2 * var(--gutter), var(--column));
-    margin-inline: auto;
+    row-gap: 4rem;
+    align-items: end;
   }
+  .door { display: block; }
   .door-media {
-    grid-column: 1 / span 8;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: var(--ar);
     background: var(--tone);
     overflow: hidden;
   }
-  .door.flip .door-media { grid-column: 5 / span 8; grid-row: 1; }
   .door-media :global(picture), .door-media :global(img) { width: 100%; height: 100%; }
   .door-media :global(img) {
     object-fit: cover;
     transform: scale(1.001);
-    transition: transform 1.8s var(--ease-out);
+    transition: transform 1.6s var(--ease-out);
   }
-  .door:hover .door-media :global(img) { transform: scale(1.04); }
-  @supports (animation-timeline: view()) {
-    .door-media :global(img) {
-      animation: door-drift linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-    }
-    .door:hover .door-media :global(img) { animation-play-state: running; }
-  }
-  @keyframes door-drift { from { transform: translateY(-4%) scale(1.09); } to { transform: translateY(4%) scale(1.09); } }
-
-  .door-words { grid-column: 9 / span 4; padding-left: clamp(0rem, 2vw, 2rem); }
-  .door.flip .door-words { grid-column: 1 / span 4; grid-row: 1; padding-left: 0; padding-right: clamp(0rem, 2vw, 2rem); }
+  .door:hover .door-media :global(img), .door:focus-visible .door-media :global(img) { transform: scale(1.035); }
+  .door-words { margin-top: 1.1rem; }
   .door-title {
-    font-size: var(--t-64);
-    line-height: 1;
+    font-size: var(--t-32);
+    line-height: 1.1;
     color: var(--paper);
     position: relative;
     display: inline-block;
   }
   .door-title::after {
     content: '';
-    position: absolute; left: 0; right: 0; bottom: -0.18em;
+    position: absolute; left: 0; right: 0; bottom: -0.12em;
     height: 1px; background: var(--paper);
     transform: scaleX(0); transform-origin: left;
-    transition: transform 0.9s var(--ease-out);
+    transition: transform 0.7s var(--ease-out);
   }
   .door:hover .door-title::after, .door:focus-visible .door-title::after { transform: scaleX(1); }
-  @media (max-width: 900px) {
-    .door { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
-    .door-media { width: 100%; aspect-ratio: 5 / 4; }
-    .door-words { padding: 0 !important; }
+  @media (max-width: 720px) {
+    .doors { grid-template-columns: 1fr; row-gap: 3rem; }
   }
 
   .invite { padding-block: clamp(8rem, 20vh, 14rem) 0; }

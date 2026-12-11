@@ -7,8 +7,7 @@ Photography by Noah Ray. Astro, static, deployed on Vercel.
 1. Export JPGs at about 2400px on the long edge, sRGB, quality 85 or so. Larger is fine; the build makes every size it needs.
 2. Drop them into `src/photos/people/`, `src/photos/lifestyle/`, or `src/photos/travel/`.
 3. Name them to order and group them: `01-winter.jpg`, `02-winter.jpg`, `03-tropics.jpg`. The number orders; the word after it is the theme, for your own sorting. Nothing is shown as a caption.
-4. To hang two upright photographs side by side, give them the same number with `a` and `b`: `04a-tropics.jpg` and `04b-tropics.jpg`.
-5. Push. Vercel builds and publishes.
+4. Push. Vercel builds and publishes. Each photograph hangs on its own, one after another.
 
 Optional overrides in `src/photos/photos.json`, keyed by `genre/filename`:
 

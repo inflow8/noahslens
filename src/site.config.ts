@@ -35,9 +35,10 @@ export const site = {
   statement: 'I photograph people the way light finds them.',
   statementSecond: 'Unhurried, close, true.',
   about: [
-    'Behind a camera since fifteen. Portraits first, then campaigns, film, and live broadcast.',
-    'Born in Wailua. Home is Kauai. I travel often, anywhere the light is worth the trip.',
-    'I work slowly on purpose. The best frames arrive when nobody is performing.',
+    'Born in Wailua, on the east side of Kauai, the youngest of five. I picked up a camera at fifteen, shooting at a ski resort, and never put it down. By eighteen it was the whole job.',
+    'Seven years of commercial work followed: portraits, then campaigns, then film and live broadcast, from wake surf contests to boat launches. I learned to work fast under pressure. What I kept from it is the opposite. Patience.',
+    'I read a room the way I read light. I notice where the energy moves and where it stalls, and I wait for the moment people stop performing. That is where the photograph is.',
+    'Home is Kauai. I shoot on the island and travel for the right light, the right people, the right story.',
   ],
   commissions: 'Available for commissions on Kauai and worldwide.',
   callTitle: 'Book a discovery call',

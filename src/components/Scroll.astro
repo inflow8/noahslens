@@ -1,33 +1,22 @@
 ---
-/** The scroll: pairs hang side by side, wide frames take the column, upright frames alternate sides. */
-import type { Row } from '../lib/photos';
+/** The scroll: one photograph at a time, centered, with space between. */
+import type { Photo as PhotoData } from '../lib/photos';
 import Photo from './Photo.astro';
 import Viewer from './Viewer.astro';
-interface Props { rows: Row[]; tname?: string }
-const { rows, tname } = Astro.props;
-let side: 'left' | 'right' = 'left';
-let first = true;
+interface Props { photos: PhotoData[]; tname?: string }
+const { photos, tname } = Astro.props;
 ---
-{rows.length ? (
+{photos.length ? (
   <div class="scroll" data-scroll>
-    {rows.map((row) => {
-      const priority = first; first = false;
-      if (row.kind === 'pair') {
-        const [a, b] = row.photos;
-        return (
-          <div class="pair">
-            <Photo photo={a} size="half" priority={priority} tname={priority ? tname : undefined} />
-            <Photo photo={b} size="half" />
-          </div>
-        );
-      }
-      const p = row.photo;
-      if (p.orientation === 'landscape') {
-        return <Photo photo={p} size="wide" priority={priority} tname={priority ? tname : undefined} />;
-      }
-      const s = side; side = side === 'left' ? 'right' : 'left';
-      return <Photo photo={p} size="tall" side={s} priority={priority} tname={priority ? tname : undefined} />;
-    })}
+    {photos.map((p, i) => (
+      <Photo
+        photo={p}
+        size={p.orientation === 'landscape' ? 'wide' : 'tall'}
+        side="center"
+        priority={i === 0}
+        tname={i === 0 ? tname : undefined}
+      />
+    ))}
   </div>
   <Viewer />
 ) : (
@@ -40,19 +29,6 @@ let first = true;
     flex-direction: column;
     gap: clamp(4rem, 12vh, 10rem);
     padding-block: clamp(1rem, 4vh, 3rem) clamp(2rem, 6vh, 5rem);
-  }
-  .pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(1rem, 2.5vw, 2.5rem);
-    align-items: end;
-    width: min(100%, 1320px);
-    margin-inline: auto;
-  }
-  .pair > :global(.photo:nth-child(2)) { margin-top: clamp(2rem, 8vh, 6rem); }
-  @media (max-width: 720px) {
-    .pair { grid-template-columns: 1fr; gap: clamp(4rem, 12vh, 10rem); }
-    .pair > :global(.photo:nth-child(2)) { margin-top: 0; }
   }
   .empty { color: var(--paper-2); font-size: var(--t-24); padding-block: 6rem; }
 </style>

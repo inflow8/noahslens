@@ -89,7 +89,7 @@ One orchestrated moment on load: the hero develops in, then the mark, then one l
 Drop JPGs into `src/photos/people/`, `src/photos/lifestyle/`, `src/photos/travel/`.
 
 - Files sort by name. Prefix with numbers to order: `01-kauai.jpg`, `02-boulder.jpg`.
-- Filename is `NN-theme.jpg`: the number orders, the theme groups like with like (winter, tropics, desert). `NNa`/`NNb` hang as a pair.
+- Filename is `NN-theme.jpg`: the number orders, the theme groups like with like (winter, tropics, desert). One photograph at a time, centered.
 - No captions. Alt text, hero and door images live in `src/photos/photos.json`.
 - Contact page: email, phone, Instagram, and a discovery-call calendar (Cal.com or Calendly) from `site.bookingUrl`.
 - Edit name, location, email, Instagram, and the About text in `src/site.config.ts`.
