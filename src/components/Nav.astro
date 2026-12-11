@@ -16,7 +16,7 @@ const items = [
   <a class="skip" href="#main">Skip to the work</a>
   <div class="wrap nav-row">
     <a href="/" class="mark" aria-label={`${site.name}, home`}>
-      <Image src={logo} alt="" width={120} densities={[1, 2]} loading="eager" />
+      <Image src={logo} alt="" width={180} densities={[1, 2]} loading="eager" />
     </a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-menu-button>
       <span></span><span></span>
@@ -51,7 +51,8 @@ const items = [
   .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
   .mark { display: block; opacity: 0.92; transition: opacity 0.5s var(--ease); }
   .mark:hover { opacity: 1; }
-  .mark :global(img) { height: 26px; width: auto; }
+  .mark :global(img) { height: 40px; width: auto; }
+  @media (max-width: 720px) { .mark :global(img) { height: 34px; } }
 
   /* Two hairlines. Open, they cross. */
   .burger {

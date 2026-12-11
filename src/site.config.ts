@@ -33,9 +33,8 @@ export const site = {
   // Words. Plain ones.
   heroLine: 'Photographer. Kauai, Hawaii.',
   about: [
-    'I am a photographer based on Kauai, Hawaii. I photograph people, lifestyle, and travel.',
-    'I started at fifteen, shooting at a ski resort, and went full time at eighteen. From 2018 to 2025 I ran a commercial photo and video production company, working on portraits, ad campaigns, video, and live broadcasts for brands and events.',
-    'I live on Kauai and travel for work.',
+    'I was born and raised in Wailua, on the east side of Kauai, the youngest of five kids. I still live on the island.',
+    'I photograph people, lifestyle, and travel, at home and on the road.',
   ],
   commissions: 'Available for commissions on Kauai and worldwide.',
   callTitle: 'Book a discovery call',

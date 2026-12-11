@@ -14,7 +14,7 @@ Optional overrides in `src/photos/photos.json`, keyed by `genre/filename`:
 ```json
 {
   "travel/05-playa.jpg": { "hero": true, "alt": "A lone figure on a dry lakebed under a pale sky." },
-  "people/13b-warm.jpg": { "door": true }
+  "people/04a-forest.jpg": { "door": true }
 }
 ```
 
