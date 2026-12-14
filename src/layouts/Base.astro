@@ -81,13 +81,13 @@ const personLd = {
     document.addEventListener('astro:after-swap', () => lenis.scrollTo(0, { immediate: true, force: true }));
   }
 
-  // Back to top: appears after one screen of scroll.
+  // Back to top: appears once the page has been scrolled a little, on every page.
   function top() {
     const b = document.querySelector<HTMLButtonElement>('[data-top]');
     if (!b || b.dataset.ready) return;
     b.dataset.ready = '1';
     b.hidden = false;
-    const show = () => b.classList.toggle('is-on', window.scrollY > window.innerHeight);
+    const show = () => b.classList.toggle('is-on', window.scrollY > 240);
     addEventListener('scroll', show, { passive: true });
     show();
     b.addEventListener('click', () => {

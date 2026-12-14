@@ -33,8 +33,8 @@ export const site = {
   // Words. Plain ones.
   heroLine: 'Photographer. Kauai, Hawaii.',
   about: [
-    'I was born and raised in Wailua, on the east side of Kauai, the youngest of five kids. I still live on the island.',
-    'I photograph people, lifestyle, and travel, at home and on the road.',
+    'I work with stills, 35mm film, video, and FPV drone, and I\'m a Part 107 certified pilot.',
+    'I work with hospitality brands, outdoor and lifestyle companies, and individuals who want their story told with intention. I\'m based in Hawaii and available for projects worldwide.',
   ],
   // The record so far. Numbers count up once when they scroll into view.
   record: [
