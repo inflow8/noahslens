@@ -36,6 +36,13 @@ export const site = {
     'I was born and raised in Wailua, on the east side of Kauai, the youngest of five kids. I still live on the island.',
     'I photograph people, lifestyle, and travel, at home and on the road.',
   ],
+  // The record so far. Numbers count up once when they scroll into view.
+  record: [
+    { n: 614, label: 'Shoots' },
+    { n: 88, label: 'Cities' },
+    { n: 9, label: 'Countries' },
+    { n: 4, label: 'Continents' },
+  ],
   commissions: 'Available for commissions on Kauai and worldwide.',
   callTitle: 'Book a discovery call',
   callLine: 'A free 30-minute call to talk about your project.',

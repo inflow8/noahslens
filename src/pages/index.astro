@@ -65,6 +65,17 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     ))}
   </section>
 
+  <section class="record wrap" aria-label="The record so far">
+    <ul class="record-list">
+      {site.record.map((r) => (
+        <li class="record-item">
+          <span class="display record-n" data-count={r.n}>{r.n}</span>
+          <span class="ui record-label">{r.label}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
   <section class="invite wrap">
     <a class="display invite-cta quiet" href="/contact" data-astro-reload>{site.callTitle}</a>
   </section>
@@ -190,6 +201,29 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     .doors { grid-template-columns: 1fr; row-gap: 3rem; }
   }
 
+  /* The record. Four numbers, one line. */
+  .record { padding-block: clamp(7rem, 18vh, 12rem) 0; }
+  .record-list {
+    list-style: none; margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: clamp(1rem, 2.5vw, 3rem);
+    row-gap: 3rem;
+  }
+  .record-item { display: flex; flex-direction: column; gap: 0.6rem; }
+  .record-n {
+    font-size: var(--t-96);
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--paper);
+    font-variant-numeric: tabular-nums;
+  }
+  .record-label { color: var(--paper-2); }
+  @media (max-width: 720px) {
+    .record-list { grid-template-columns: repeat(2, 1fr); }
+  }
+
   .invite { padding-block: clamp(8rem, 20vh, 14rem) 0; }
   .invite-cta { font-size: var(--t-64); line-height: 1.1; letter-spacing: -0.01em; }
 </style>
@@ -207,6 +241,29 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
       else target.scrollIntoView({ behavior: 'smooth' });
     });
   }
-  cue();
-  document.addEventListener('astro:page-load', cue);
+  // Count each number up from zero, once, when it scrolls into view.
+  function count() {
+    const nums = document.querySelectorAll<HTMLElement>('[data-count]:not([data-done])');
+    if (!nums.length) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const run = (el: HTMLElement) => {
+      el.dataset.done = '1';
+      const end = Number(el.dataset.count);
+      if (reduced) { el.textContent = String(end); return; }
+      const t0 = performance.now(), dur = 1600;
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 4);
+        el.textContent = String(Math.round(end * e));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) if (en.isIntersecting) { run(en.target as HTMLElement); io.unobserve(en.target); }
+    }, { threshold: 0.6 });
+    nums.forEach((el) => { el.textContent = '0'; io.observe(el); });
+  }
+  cue(); count();
+  document.addEventListener('astro:page-load', () => { cue(); count(); });
 </script>
