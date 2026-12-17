@@ -8,11 +8,23 @@ const year = new Date().getFullYear();
   <div class="wrap foot">
     <div class="foot-left">
       <p class="display commission">{site.commissions}</p>
-      <p class="ui contact">
-        <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
-        <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
-        <a class="link" href="/contact" data-astro-reload>Book a call</a>
-      </p>
+      <ul class="contact" aria-label="Get in touch">
+        <li>
+          <a class="icon-btn" href={`mailto:${site.email}`} aria-label={`Email ${site.email}`} title="Email">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="icon-btn" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank" aria-label={`Instagram, @${site.instagram}`} title="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="icon-btn" href="/contact" data-astro-reload aria-label="Book a discovery call" title="Book a call">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+          </a>
+        </li>
+      </ul>
     </div>
     <div class="foot-right">
       <Image src={logo} alt="" width={80} densities={[1, 2]} class="foot-mark" />
@@ -23,9 +35,9 @@ const year = new Date().getFullYear();
 
 <style>
   .footer { padding-block: clamp(6rem, 14vw, 12rem) clamp(2rem, 4vw, 3rem); }
-  .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2.5rem; flex-wrap: wrap; }
-  .commission { font-size: var(--t-24); color: var(--paper); margin-bottom: 1.1rem; max-width: 26ch; }
-  .contact { display: flex; gap: 1.75rem; flex-wrap: wrap; color: var(--paper-2); }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2.5rem; flex-wrap: wrap; padding-right: 4.5rem; }
+  .commission { font-size: var(--t-24); color: var(--paper); max-width: 26ch; }
+  .contact { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
   .foot-right { display: flex; align-items: center; gap: 1.1rem; }
   .foot-right :global(.foot-mark) { height: 18px; width: auto; opacity: 0.6; }
   .colophon { color: var(--paper-3); }

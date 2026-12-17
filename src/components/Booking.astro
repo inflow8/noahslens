@@ -64,7 +64,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Discovery cal
         },
       });
     </script>
-    <p class="ui aside"><a class="link" href={url} rel="noopener" target="_blank">Open the calendar in a new tab</a></p>
+    <p class="aside"><a class="btn ghost" href={url} rel="noopener" target="_blank">Open the calendar in a new tab</a></p>
   </div>
 )}
 {kind === 'calendly' && (
@@ -84,5 +84,5 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Discovery cal
   .embed { width: 100%; height: min(760px, 82vh); background: var(--ink-2); overflow: hidden; }
   .embed.cal { height: auto; min-height: 640px; overflow: visible; background: transparent; }
   .plain { font-size: var(--t-24); color: var(--paper); }
-  .aside { margin-top: 1.25rem; color: var(--paper-2); }
+  .aside { margin-top: 1.5rem; }
 </style>

@@ -68,6 +68,11 @@ const items = [
   }
   .burger span:first-child { transform: translateY(-4px); }
   .burger span:last-child { transform: translateY(4px); }
+  @media (pointer: coarse) {
+    .burger span { height: 1.5px; left: 10px; right: 10px; }
+    .burger span:first-child { transform: translateY(-5px); }
+    .burger span:last-child { transform: translateY(5px); }
+  }
   .burger[aria-expanded='true'] span:first-child { transform: rotate(45deg); }
   .burger[aria-expanded='true'] span:last-child { transform: rotate(-45deg); }
   .burger:hover span:first-child { transform: translateY(-5px); }

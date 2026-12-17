@@ -29,12 +29,11 @@ const portrait = Object.values(portraits)[0]?.default;
     </div>
     <div class="body">
       {site.about.map((line, i) => <p class:list={{ first: i === 0 }}>{line}</p>)}
-      <p class="commission">{site.commissions}</p>
-      <p class="ui links">
-        <a class="link" href="/contact" data-astro-reload>Contact</a>
-        <a class="link" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
-        {site.inflowUrl && <a class="link" href={site.inflowUrl} rel="noopener">INFLOW</a>}
-      </p>
+      <div class="actions">
+        <a class="btn" href="/contact" data-astro-reload>Book a discovery call</a>
+        <a class="btn ghost" href={`https://www.instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a>
+        {site.inflowUrl && <a class="btn ghost" href={site.inflowUrl} rel="noopener">INFLOW</a>}
+      </div>
     </div>
   </article>
 </Base>
@@ -55,8 +54,8 @@ const portrait = Object.values(portraits)[0]?.default;
   .body p { font-size: var(--t-20); line-height: 1.55; color: var(--paper); }
   .body .first { font-size: var(--t-24); line-height: 1.4; margin-bottom: 1.6em; }
   .body p + p { margin-top: 1.2em; }
-  .commission { color: var(--paper-2) !important; margin-top: 3rem !important; }
-  .links { margin-top: 1.25rem !important; display: flex; gap: 1.75rem; flex-wrap: wrap; color: var(--paper-2); font-size: var(--t-13) !important; line-height: 1.5 !important; }
+  .actions { margin-top: 3rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  @media (max-width: 720px) { .actions { flex-direction: column; } }
   @media (max-width: 860px) {
     .about { display: flex; flex-direction: column; gap: 2.5rem; }
   }

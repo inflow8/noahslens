@@ -2,18 +2,32 @@
 import Base from '../layouts/Base.astro';
 import { Picture, getImage } from 'astro:assets';
 import { site } from '../site.config';
-import { getHero, getDoor } from '../lib/photos';
+import { getHero, getDoor, getGenre } from '../lib/photos';
 
 const hero = await getHero();
 const doors = await Promise.all(
   site.genres.map(async (g) => ({ ...g, photo: await getDoor(g.slug) })),
+);
+// On a phone each house is a reel you can swipe through right here. The first ten photographs.
+const REEL = 10;
+const reels = await Promise.all(
+  site.genres.map(async (g) => {
+    const all = await getGenre(g.slug);
+    const photos = await Promise.all(
+      all.slice(0, REEL).map(async (p) => ({
+        p,
+        full: (await getImage({ src: p.image, width: Math.min(2400, p.image.width), format: 'webp', quality: 86 })).src,
+      })),
+    );
+    return { ...g, total: all.length, photos };
+  }),
 );
 const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format: 'jpg', quality: 80 })).src, site.url).href : undefined;
 ---
 <Base image={og} overlay>
   <section class="hero" aria-label="Welcome">
     {hero && (
-      <div class="hero-media" style={`--tone:${hero.tone}`}>
+      <div class="hero-media" style={`--tone:${hero.tone}`} data-hero>
         <Picture
           src={hero.image}
           widths={[768, 1080, 1440, 1920, 2400].filter((w) => w <= hero.image.width)}
@@ -25,6 +39,7 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
           loading="eager"
           fetchpriority="high"
           decoding="async"
+          onload="this.closest('[data-hero]').classList.add('ready')"
         />
       </div>
     )}
@@ -40,7 +55,8 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     </a>
   </section>
 
-  <section class="doors wrap" id="work" aria-label="The work">
+  <div id="work">
+  <section class="doors wrap" aria-label="The work">
     {doors.map((d) => (
       <a class="door" href={`/${d.slug}`}>
         <div class="door-media" style={`--tone:${d.photo?.tone ?? 'var(--ink-2)'}`} transition:name={`door-${d.slug}`}>
@@ -65,6 +81,49 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     ))}
   </section>
 
+  <section class="reels" aria-label="The work">
+    {reels.map((r) => (
+      <div class="reel">
+        <div class="reel-head wrap">
+          <h2 class="display reel-title"><a href={`/${r.slug}`}>{r.title}</a></h2>
+          <a class="ui reel-all" href={`/${r.slug}`}>
+            See all
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+        <div class="reel-track" data-gallery data-lenis-prevent>
+          {r.photos.map(({ p, full }) => (
+            <figure
+              class:list={['photo', 'reel-item', p.orientation]}
+              style={`--ar:${p.ratio.toFixed(4)}; --tone:${p.tone}`}
+              data-full={full}
+              data-alt={p.alt}
+            >
+              <button class="frame" type="button" aria-label="View full screen">
+                <Picture
+                  src={p.image}
+                  widths={[480, 768, 1080].filter((w) => w <= p.image.width)}
+                  sizes="84vw"
+                  formats={['avif']}
+                  fallbackFormat="webp"
+                  quality={80}
+                  alt={p.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+            </figure>
+          ))}
+          <a class="reel-more" href={`/${r.slug}`}>
+            <span class="display">All {r.total}</span>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 2l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    ))}
+  </section>
+  </div>
+
   <section class="record wrap" aria-label="The record so far">
     <ul class="record-list">
       {site.record.map((r) => (
@@ -77,7 +136,8 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   </section>
 
   <section class="invite wrap">
-    <a class="display invite-cta quiet" href="/contact" data-astro-reload>{site.callTitle}</a>
+    <h2 class="display invite-title">Have a project in mind?</h2>
+    <a class="btn fill" href="/contact" data-astro-reload>{site.callTitle}</a>
   </section>
 </Base>
 
@@ -94,17 +154,20 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   .hero-media {
     position: absolute; inset: 0;
     background: var(--tone);
-    animation: develop 2.4s var(--ease) both;
   }
+  /* The photograph develops only once it has arrived, so nothing pops mid-fade. */
+  .hero-media :global(picture) {
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 1.4s var(--ease), transform 2.6s var(--ease-out);
+    will-change: opacity, transform;
+  }
+  .hero-media.ready :global(picture) { opacity: 1; transform: none; }
   .hero-media :global(picture), .hero-media :global(img) { width: 100%; height: 100%; }
   .hero-media :global(img) { object-fit: cover; object-position: center; }
   @media (max-width: 720px) {
     .hero-media :global(img) { object-position: 68% center; }
     .hero-words { padding-bottom: 6.5rem; }
-  }
-  @keyframes develop {
-    from { opacity: 0; transform: scale(1.06); }
-    to { opacity: 1; transform: none; }
   }
   @supports (animation-timeline: scroll()) {
     .hero-media :global(img) {
@@ -161,8 +224,8 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   @keyframes cue-out { to { opacity: 0; } }
 
   /* Three doors, side by side, all cut to the same proportion. */
+  #work { padding-block: clamp(6rem, 16vh, 12rem) 0; }
   .doors {
-    padding-block: clamp(6rem, 16vh, 12rem) 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     column-gap: clamp(1rem, 2.5vw, 3rem);
@@ -197,8 +260,47 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     transition: transform 0.7s var(--ease-out);
   }
   .door:hover .door-title::after, .door:focus-visible .door-title::after { transform: scaleX(1); }
+
+  /* On a phone, reels: each house swipes here, and opens full screen on a tap. */
+  .reels { display: none; }
+  .reel + .reel { margin-top: clamp(3rem, 8vh, 4.5rem); }
+  .reel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.9rem; }
+  .reel-title { font-size: var(--t-32); line-height: 1.1; color: var(--paper); }
+  .reel-all { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; color: var(--paper-2); }
+  .reel-track {
+    display: flex; gap: 0.5rem;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .reel-track::-webkit-scrollbar { display: none; }
+  .reel-item {
+    flex: 0 0 auto;
+    height: min(60vh, 460px);
+    aspect-ratio: var(--ar);
+    scroll-snap-align: start;
+    background: var(--tone);
+  }
+  .reel-item.landscape { height: auto; width: 84vw; }
+  .reel-item :global(.frame) { display: block; width: 100%; height: 100%; aspect-ratio: var(--ar); overflow: hidden; }
+  .reel-item :global(picture), .reel-item :global(img) { width: 100%; height: 100%; }
+  .reel-item :global(img) { object-fit: cover; }
+  .reel-more {
+    flex: 0 0 auto;
+    width: 40vw; height: min(60vh, 460px);
+    scroll-snap-align: start;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
+    border: 1px solid var(--paper-4);
+    color: var(--paper-2);
+  }
+  .reel-more .display { font-size: var(--t-24); color: var(--paper); }
   @media (max-width: 720px) {
-    .doors { grid-template-columns: 1fr; row-gap: 3rem; }
+    .doors { display: none; }
+    .reels { display: block; }
   }
 
   /* The record. Four numbers, one line. */
@@ -225,7 +327,7 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
   }
 
   .invite { padding-block: clamp(8rem, 20vh, 14rem) 0; }
-  .invite-cta { font-size: var(--t-64); line-height: 1.1; letter-spacing: -0.01em; }
+  .invite-title { font-size: var(--t-48); line-height: 1.1; letter-spacing: -0.01em; color: var(--paper); margin-bottom: 2rem; max-width: 18ch; }
 </style>
 
 <script>
@@ -264,6 +366,12 @@ const og = hero ? new URL((await getImage({ src: hero.image, width: 1200, format
     }, { threshold: 0.6 });
     nums.forEach((el) => { el.textContent = '0'; io.observe(el); });
   }
-  cue(); count();
-  document.addEventListener('astro:page-load', () => { cue(); count(); });
+  // If the hero image was already in cache, its load event may have fired before we got here.
+  function hero() {
+    const m = document.querySelector<HTMLElement>('[data-hero]');
+    const im = m?.querySelector('img');
+    if (m && im && im.complete && im.naturalWidth) m.classList.add('ready');
+  }
+  cue(); count(); hero();
+  document.addEventListener('astro:page-load', () => { cue(); count(); hero(); });
 </script>

@@ -2,12 +2,11 @@
 /** The scroll: one photograph at a time, staggered left and right down the column. */
 import type { Photo as PhotoData } from '../lib/photos';
 import Photo from './Photo.astro';
-import Viewer from './Viewer.astro';
 interface Props { photos: PhotoData[]; tname?: string }
 const { photos, tname } = Astro.props;
 ---
 {photos.length ? (
-  <div class="scroll" data-scroll>
+  <div class="scroll" data-gallery>
     {photos.map((p, i) => (
       <Photo
         photo={p}
@@ -18,7 +17,6 @@ const { photos, tname } = Astro.props;
       />
     ))}
   </div>
-  <Viewer />
 ) : (
   <p class="empty display">Nothing hangs here yet.</p>
 )}
