@@ -54,6 +54,7 @@ const personLd = {
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href={fontUrl} />
+    <slot name="head" />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
     <ClientRouter />
   </head>

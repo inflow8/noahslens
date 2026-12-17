@@ -36,7 +36,7 @@ export const site = {
     'I work with stills, 35mm film, video, and FPV drone, and I\'m a Part 107 certified pilot.',
     'I work with hospitality brands, outdoor and lifestyle companies, and individuals who want their story told with intention. I\'m based in Hawaii and available for projects worldwide.',
   ],
-  // The record so far. Numbers count up once when they scroll into view.
+  // The record so far.
   record: [
     { n: 614, label: 'Shoots' },
     { n: 88, label: 'Cities' },
